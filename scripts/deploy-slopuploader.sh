@@ -11,13 +11,13 @@ extract() {
   sudo -u jaylen -H sops -d --extract "[\"slopuploader\"][\"$1\"]" secrets/server/apps.yaml
 }
 
-echo "==> Recreating slopuploader-secrets"
-kubectl delete secret slopuploader-secrets --ignore-not-found
+echo "==> Updating slopuploader-secrets"
 kubectl create secret generic slopuploader-secrets \
-  --from-literal=admin-token="$(extract admin_token)" \
-  --from-literal=s3-access-key="$(extract s3_access_key)" \
-  --from-literal=s3-secret-key="$(extract s3_secret_key)" \
-  --from-literal=db-password="$(extract db_password)"
+  --from-file=admin-token=<(extract admin_token | tr -d '\n') \
+  --from-file=s3-access-key=<(extract s3_access_key | tr -d '\n') \
+  --from-file=s3-secret-key=<(extract s3_secret_key | tr -d '\n') \
+  --from-file=db-password=<(extract db_password | tr -d '\n') \
+  --dry-run=client -o yaml | kubectl apply -f -
 
 echo "==> Restarting deployment"
 kubectl rollout restart deployment/slopuploader
