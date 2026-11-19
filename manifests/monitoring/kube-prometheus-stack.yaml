@@ -31,6 +31,37 @@ spec:
           requests:
             cpu: 200m
             memory: 200Mi
+        additionalScrapeConfigs:
+          # Auto-discover NixOS node_exporter (:9100) across all K3s nodes (server, k3s-agent, compute)
+          - job_name: nixos-node-exporter
+            kubernetes_sd_configs:
+              - role: node
+            relabel_configs:
+              - source_labels: [__address__]
+                regex: "([^:]+)(?::\\d+)?"
+                replacement: "${1}:9100"
+                target_label: __address__
+              - source_labels: [__meta_kubernetes_node_name]
+                target_label: instance
+
+          # Bare-metal service exporters on `server`
+          - job_name: server-gitea
+            static_configs:
+              - targets: ["192.168.50.188:3000"]
+                labels:
+                  instance: server
+
+          - job_name: server-postgres
+            static_configs:
+              - targets: ["192.168.50.188:9187"]
+                labels:
+                  instance: server
+
+          - job_name: server-clickhouse
+            static_configs:
+              - targets: ["192.168.50.188:9363"]
+                labels:
+                  instance: server
     prometheus-node-exporter:
       enabled: false
       hostPort: false

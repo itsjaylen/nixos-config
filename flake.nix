@@ -108,9 +108,6 @@
   outputs =
     {
       nixpkgs,
-      sops-nix,
-      winchain,
-      microvm,
       self,
       ...
     }@inputs:
@@ -123,111 +120,37 @@
         config.allowUnfree = true;
       };
 
-      customPkgs = import ./pkgs { inherit inputs pkgs system; };
+      mkHost =
+        host:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+
+          specialArgs = {
+            inherit
+              self
+              inputs
+              username
+              host
+              ;
+          };
+
+          modules = [
+            inputs.chaotic.nixosModules.default
+            ./modules/nixos
+            ./hosts/${host}
+          ];
+        };
     in
     {
-      packages.${system} = customPkgs;
+      packages.${system} = import ./pkgs { inherit inputs pkgs; };
 
-      nixosConfigurations = {
-        desktop = nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          modules = [
-            sops-nix.nixosModules.sops
-            winchain.nixosModules.default
-            inputs.elden-ring-convergence.nixosModules.default
-            inputs.chaotic.nixosModules.default
-            inputs.bootvine.nixosModules.default
-
-            {
-              boot.loader.systemd-boot.winchain.enable = true;
-              boot.loader.systemd-boot.winchain.partuuid =
-                "36d12ef2-c336-4656-98f2-25b3f98a7469";
-            }
-
-            ./hosts/desktop
-          ];
-
-          specialArgs = {
-            host = "desktop";
-            inherit self inputs username;
-          };
-        };
-
-        laptop = nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          modules = [
-            sops-nix.nixosModules.sops
-            inputs.chaotic.nixosModules.default
-
-            ./hosts/laptop
-          ];
-
-          specialArgs = {
-            host = "laptop";
-            inherit self inputs username;
-          };
-        };
-
-        server = nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          modules = [
-            sops-nix.nixosModules.sops
-            inputs.bootvine.nixosModules.default
-            microvm.nixosModules.host
-
-            inputs.nix-minecraft.nixosModules.minecraft-servers
-            inputs.chaotic.nixosModules.default
-
-            {
-              nixpkgs.overlays = [
-                inputs.nix-minecraft.overlay
-              ];
-            }
-
-            ./hosts/server
-          ];
-
-          specialArgs = {
-            host = "server";
-            inherit self inputs username;
-          };
-        };
-
-        k3s-agent = nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          modules = [
-            sops-nix.nixosModules.sops
-            inputs.chaotic.nixosModules.default
-
-            ./hosts/k3s-agent
-          ];
-
-          specialArgs = {
-            host = "k3s-agent";
-            inherit self inputs username;
-          };
-        };
-
-        compute = nixpkgs.lib.nixosSystem {
-          inherit system;
-
-          modules = [
-            sops-nix.nixosModules.sops
-            inputs.chaotic.nixosModules.default
-
-            ./hosts/compute
-          ];
-
-          specialArgs = {
-            host = "compute";
-            inherit self inputs username;
-          };
-        };
-      };
+      nixosConfigurations = nixpkgs.lib.genAttrs [
+        "desktop"
+        "laptop"
+        "server"
+        "k3s-agent"
+        "compute"
+      ] mkHost;
 
       formatter.${system} = pkgs.treefmt.withConfig {
         runtimeInputs = with pkgs; [

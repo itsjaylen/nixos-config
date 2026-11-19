@@ -1,0 +1,145 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: glance-config
+  namespace: default
+data:
+  glance.yml: |
+    server:
+      host: 0.0.0.0
+      port: 8080
+
+    theme:
+      background-color: 220 15 15
+      primary-color: 200 80 50
+      contrast-multiplier: 1.1
+
+    pages:
+      - name: Home
+        columns:
+          - size: small
+            widgets:
+              - type: weather
+                location: Atlanta, GA
+                units: imperial
+                hour-format: 12h
+              - type: calendar
+          - size: full
+            widgets:
+              - type: group
+                widgets:
+                  - type: monitor
+                    title: Core Infrastructure
+                    sites:
+                      - title: Gitea
+                        url: http://192.168.50.188:3000
+                      - title: Garage S3
+                        url: http://192.168.50.188:3900
+                        alt-status-codes: [403]
+                      - title: Grafana
+                        url: http://192.168.50.188:3001
+                      - title: AdGuard Home
+                        url: http://192.168.50.188:3005
+                      - title: Immich
+                        url: http://192.168.50.188:2283
+                      - title: Prometheus (K3s)
+                        url: http://192.168.50.188:30090
+              - type: rss
+                title: Tech News
+                limit: 5
+                feeds:
+                  - title: Hacker News
+                    url: https://news.ycombinator.com/rss
+                  - title: NixOS Blog
+                    url: https://nixos.org/blog/announcements-rss.xml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glance
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: glance
+  template:
+    metadata:
+      labels:
+        app: glance
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: role
+                    operator: In
+                    values: ["small-services"]
+      containers:
+        - name: glance
+          image: glanceapp/glance:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /app/config/glance.yml
+              subPath: glance.yml
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "25m"
+            limits:
+              memory: "128Mi"
+              cpu: "250m"
+      volumes:
+        - name: config
+          configMap:
+            name: glance-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: glance-svc
+  namespace: default
+spec:
+  type: NodePort
+  selector:
+    app: glance
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+      nodePort: 30088
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: glance
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`glance.arpa`)
+      kind: Rule
+      services:
+        - name: glance-svc
+          port: 80
+  tls: {}

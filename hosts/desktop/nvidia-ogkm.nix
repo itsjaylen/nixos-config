@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, ... }:
 
 let
   base = config.boot.kernelPackages.nvidiaPackages.mkDriver {
@@ -21,7 +21,7 @@ in
 {
   hardware.nvidia.package = base // {
     open = base.open.overrideAttrs (old: {
-      patches = (old.patches or []) ++ ogkmPatches;
+      patches = (old.patches or [ ]) ++ ogkmPatches;
     });
   };
 }

@@ -8,7 +8,7 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 extract() {
-  sudo -u jaylen -H sops -d --extract "[\"slopuploader\"][\"$1\"]" secrets/secrets.yaml
+  sudo -u jaylen -H sops -d --extract "[\"slopuploader\"][\"$1\"]" secrets/server/apps.yaml
 }
 
 echo "==> Recreating slopuploader-secrets"

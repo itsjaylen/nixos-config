@@ -1,0 +1,49 @@
+# ⚙️ Server Services (Bare Metal)
+
+Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/services/`, separated into four domains. Stateless web workloads are deployed in K3s instead (see [docs/k3s.md](./k3s.md)).
+
+[⬅️ Back to README](../README.md)
+
+---
+
+## 💾 Data & Backups (`hosts/server/services/data/`)
+
+| Service | File | Ports | Notes |
+|---|---|---|---|
+| 🐘 **PostgreSQL 16** | `postgresql.nix` | `5432` | Shared DB for `gitea`, `immich`, `slopuploader`, `kaneo` (LAN + K3s pod CIDR `10.42.0.0/16`) |
+| ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich |
+| 🏛️ **ClickHouse** | `clickhouse.nix` | `8123`, `9000`, `9363` | Columnar DB for Rustlog + Prometheus metrics endpoint (`:9363`) |
+| 🪣 **Garage v2** | `garage.nix` | `3900` (S3), `3901` (RPC) | S3-compatible object storage with declarative `garage-init` key & bucket provisioning |
+| 🛡️ **Restic** | `restic.nix` | — | Daily 02:00 backups to Garage (`pg_dumpall`, Gitea, Immich, OBS, Minecraft, IngestGo, NixOS config) + `restic-garage` Fish alias |
+
+---
+
+## 🌐 Core Infrastructure (`hosts/server/services/infra/`)
+
+| Service | File | Ports | Notes |
+|---|---|---|---|
+| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`git.arpa`, `glance.arpa` -> `192.168.50.188`) |
+| 🐙 **Gitea + Actions Runner** | `gitea.nix` | `3000`, `2222` | Self-hosted Git forge (also the upstream GitRepository for Flux) + host runner |
+
+---
+
+## 📊 Monitoring & Logging (`hosts/server/services/monitoring/`)
+
+| Service | File | Ports | Notes |
+|---|---|---|---|
+| 📈 **Grafana** | `grafana.nix` | `3001` | Dashboards pre-provisioned with **K3s Prometheus** (`:30090`) and **Loki** (`:3100`) |
+| 📜 **Loki + Alloy** | `loki.nix` | `3100` | Log aggregation; Grafana Alloy ships `systemd-journal` logs locally |
+| 📡 **Prometheus + Exporters** | `prometheus.nix` | `9090`, `9187`, `30090` | `postgres_exporter` (`0.0.0.0:9187`), host Prometheus (`:9090`) scraping `server`, `compute`, `k3s-agent`, Gitea, Postgres, ClickHouse. Node exporter (`:9100`) is provided by `profiles.server`. |
+
+---
+
+## 🎬 Media, Streaming & Gaming (`hosts/server/services/media/`)
+
+| Service | File | Ports | Notes |
+|---|---|---|---|
+| 📸 **Immich** | `immich.nix` | `2283` | Photo & video backup (PostgreSQL + Redis) |
+| 🎥 **MediaMTX** | `mediamtx.nix` | `1935`, `8554`, `8888`, `8889`, `9997` (TCP); `8189`, `8890` (UDP) | RTMP/RTSP/HLS/WebRTC/SRT media router |
+| 🎬 **Headless OBS** | `obs.nix` | `6081`, `4455` | Podman container (`obs-distroav:intel`) with `/dev/dri` hardware acceleration |
+| 📥 **IngestGo** | `ingestgo.nix` | `7070` | Stream ingest controller talking to local MediaMTX & OBS via `LoadCredential` |
+| 💬 **Rustlog** | `rustlog.nix` | `8025` | Twitch IRC logger (built from `pkgs/rustlog`) writing to ClickHouse |
+| ⛏️ **Minecraft** | `minecraft/` | `25565–25567`, `8100` | `nix-minecraft` servers (`youer` active; `vanilla`, `modded`, `cobblemon`, `packwiztest` templates preserved) |
