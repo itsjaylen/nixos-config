@@ -37,10 +37,20 @@
     tokenFile = config.sops.secrets.gitea_runner_token.path;
     labels = [ "ubuntu-latest:host" ];
     hostPackages = with pkgs; [
-      git
-      nix
+      bash
       cacert
+      coreutils
+      curl
+      findutils
+      gawk
+      git
+      gnugrep
+      gnused
+      jq
+      nix
       nixos-rebuild
+      nodejs
+      wget
     ];
   };
 

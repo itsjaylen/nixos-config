@@ -19,47 +19,51 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Nix
+        if: ${{ github.server_url == 'https://github.com' }}
         uses: DeterminateSystems/nix-installer-action@main
 
       - name: Configure Nix Authentication
+        if: ${{ github.server_url == 'https://github.com' }}
         run: |
           mkdir -p ~/.config/nix
           echo "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}" >> ~/.config/nix/nix.conf
 
       - name: Update flake.lock
         run: |
-          git config --global user.name "GitHub Actions Bot"
-          git config --global user.email "actions@github.local"
-          
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.local"
+
           nix flake update
 
       - name: Push changes and create Pull Request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
+          API_URL: ${{ github.api_url }}
         run: |
           if git diff --quiet flake.lock; then
             echo "No updates available for flake.lock."
           else
-            git checkout -b flake-update
+            git checkout -B flake-update
             git add flake.lock
             git commit -m "flake.lock: automated daily update"
-            
+
             git push origin flake-update --force
             echo "Changes pushed to branch 'flake-update'."
 
-            # Automatically create a Pull Request via GitHub API
-            curl -s -X POST \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
+            API_URL="${API_URL%/}"
+
+            # Automatically create a Pull Request via GitHub/Gitea API
+            PR_RESPONSE=$(curl -sS -X POST \
+              -H "Authorization: token $GH_TOKEN" \
+              -H "Accept: application/json" \
               -H "Content-Type: application/json" \
               -d '{
                 "base": "main",
                 "head": "flake-update",
                 "title": "flake.lock: automated daily update",
-                "body": "Automated daily update of flake.lock via GitHub Actions."
+                "body": "Automated daily update of flake.lock via Actions."
               }' \
-              https://api.github.com/repos/$REPO/pulls
-            
-            echo "Pull Request created successfully!"
+              "$API_URL/repos/$REPO/pulls")
+            echo "$PR_RESPONSE"
           fi

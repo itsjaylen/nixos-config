@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install Nix
+        if: ${{ github.server_url == 'https://github.com' }}
         uses: cachix/install-nix-action@v30
 
       - name: Run treefmt
@@ -30,23 +31,27 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          TARGET_BRANCH: ${{ github.ref_name }}
+          API_URL: ${{ github.api_url }}
+          SERVER_URL: ${{ github.server_url }}
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "Formatting changes detected. Creating auto-format PR..."
-            
-            git config --global user.name "Treefmt Bot"
-            git config --global user.email "bot@github.local"
-            
+
+            git config user.name "Treefmt Bot"
+            git config user.email "bot@github.local"
+
             BRANCH_NAME="auto-format-${{ github.run_id }}"
             git checkout -b "$BRANCH_NAME"
             git commit -am "style: auto-format codebase via treefmt"
             git push origin "$BRANCH_NAME"
 
-            # Create Pull Request via GitHub REST API
-            PR_RESPONSE=$(curl -s -X POST "https://api.github.com/repos/$REPO/pulls" \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
+            API_URL="${API_URL%/}"
+
+            # Create Pull Request via GitHub/Gitea REST API
+            PR_RESPONSE=$(curl -s -X POST "$API_URL/repos/$REPO/pulls" \
+              -H "Authorization: token $GH_TOKEN" \
+              -H "Accept: application/json" \
               -H "Content-Type: application/json" \
               -d "{
                 \"head\": \"$BRANCH_NAME\",
@@ -59,16 +64,28 @@ jobs:
 
             if [[ "$PR_NUMBER" != "null" && -n "$PR_NUMBER" ]]; then
               echo "Created PR #$PR_NUMBER. Merging automatically..."
-              
-              # Merge Pull Request via GitHub REST API (using squash merge)
-              curl -s -X PUT "https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/merge" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Accept: application/vnd.github+json" \
-                -H "Content-Type: application/json" \
-                -d '{
-                  "merge_method": "squash",
-                  "commit_title": "style: automatic code formatting (squashed)"
-                }'
+
+              if [[ "$SERVER_URL" == "https://github.com" ]]; then
+                # Merge Pull Request via GitHub REST API
+                curl -fsS -X PUT "$API_URL/repos/$REPO/pulls/$PR_NUMBER/merge" \
+                  -H "Authorization: token $GH_TOKEN" \
+                  -H "Accept: application/vnd.github+json" \
+                  -H "Content-Type: application/json" \
+                  -d '{
+                    "merge_method": "squash",
+                    "commit_title": "style: automatic code formatting (squashed)"
+                  }'
+              else
+                # Merge Pull Request via Gitea REST API
+                curl -fsS -X POST "$API_URL/repos/$REPO/pulls/$PR_NUMBER/merge" \
+                  -H "Authorization: token $GH_TOKEN" \
+                  -H "Accept: application/json" \
+                  -H "Content-Type: application/json" \
+                  -d '{
+                    "Do": "squash",
+                    "MergeTitleField": "style: automatic code formatting (squashed)"
+                  }'
+              fi
               echo "Successfully merged formatting changes."
             else
               echo "Failed to create PR. Response: $PR_RESPONSE"
