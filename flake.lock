@@ -916,11 +916,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795058904,
-        "narHash": "sha256-EwY+nIPMNEHHYzGAlq22TDlPFU8SYBdJYgj7AAYG70M=",
+        "lastModified": 1795059833,
+        "narHash": "sha256-0c20b6q1dTl5kxcZNJJmYQ5HmpCt1ypc5d5vnlqQSYM=",
         "ref": "refs/heads/main",
-        "rev": "71b92fa6e27ad9af21942b1c66060480682b825c",
-        "revCount": 18,
+        "rev": "83143f70ab300b173227838c3eebaddb06d67007",
+        "revCount": 19,
         "type": "git",
         "url": "https://git.itsjaylen.com/itsjaylen/SlopUploader.git"
       },
