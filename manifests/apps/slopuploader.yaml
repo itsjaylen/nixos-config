@@ -24,7 +24,7 @@ spec:
                     values: ["small-services"]
       containers:
         - name: slopuploader
-          image: git.itsjaylen.com/itsjaylen/slopuploader:0.2.0
+          image: git.itsjaylen.com/itsjaylen/slopuploader:latest
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
