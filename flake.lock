@@ -785,11 +785,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795044204,
-        "narHash": "sha256-xJokWg3xB3Qte6yB0SsgYgc4Y/aYJxGKFR3iMyIAZww=",
+        "lastModified": 1795054984,
+        "narHash": "sha256-HdIsS5cKWxdSlkKs9UwRZo9JL+JFQl8rHMXxo/cd/d0=",
         "owner": "noctalia-dev",
         "repo": "noctalia",
-        "rev": "2edb46da9cd2acaba9c89e0033b8d00ad1cfc0a7",
+        "rev": "d456755d3bb09be68be67582c5766fb96cb4a1a8",
         "type": "github"
       },
       "original": {
@@ -916,11 +916,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1788978337,
-        "narHash": "sha256-9X00s8vmBerYdbP60kNB+DStV/wZPAh1N77g/i1XJW4=",
+        "lastModified": 1795058904,
+        "narHash": "sha256-EwY+nIPMNEHHYzGAlq22TDlPFU8SYBdJYgj7AAYG70M=",
         "ref": "refs/heads/main",
-        "rev": "cdab8d427f0e0ed88114a591fd55fd285f64f91b",
-        "revCount": 17,
+        "rev": "71b92fa6e27ad9af21942b1c66060480682b825c",
+        "revCount": 18,
         "type": "git",
         "url": "https://git.itsjaylen.com/itsjaylen/SlopUploader.git"
       },
