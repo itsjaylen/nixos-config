@@ -55,6 +55,16 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
 
 ---
 
+## 🛠️ Managing `hardware-configuration.nix`
+
+Each host stores its own `hosts/<name>/hardware-configuration.nix` (excluded from `treefmt` so CI never reformats it).
+
+- **`./install.sh update`** automatically preserves any local `hardware-configuration.nix` across `git pull --rebase --autostash`, and detects placeholder UUIDs on non-`desktop` hosts.
+- **`./install.sh save-hw`** commits a machine's real `hardware-configuration.nix` to Git so future updates stay completely clean without local diffs.
+- **`./install.sh refresh-hw`** regenerates `hosts/<name>/hardware-configuration.nix` from `nixos-generate-config`.
+
+---
+
 ## ➕ Adding a New Host
 
 1. Create `hosts/<new-host>/default.nix` and generate `hardware-configuration.nix`:

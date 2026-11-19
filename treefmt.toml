@@ -1,10 +1,11 @@
 # Set the root of the project
 root-in-project = true
 
-# Global excludes so treefmt ignores build outputs or flake locks if desired
+# Global excludes so treefmt ignores build outputs, flake locks, or auto-generated hardware configs
 excludes = [
   "result",
   "result-*",
+  "**/hardware-configuration.nix",
 ]
 
 # Clean up unused code/variables in Nix files
