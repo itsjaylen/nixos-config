@@ -1,14 +1,15 @@
 _:
 
 {
-  virtualisation.docker.enable = true;
-
   virtualisation.oci-containers = {
     backend = "podman";
     containers.obs = {
       image = "ghcr.io/dilllxd/obs-distroav:intel";
       
-      ports = [ "6081:6081" "4455:4455" ];
+      ports = [
+        "6081:6081"
+        "127.0.0.1:4455:4455"
+      ];
       
       extraOptions = [
         "--device=/dev/dri:/dev/dri"
@@ -32,5 +33,5 @@ _:
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 6081 4455 ];
+  networking.firewall.allowedTCPPorts = [ 6081 ];
 }

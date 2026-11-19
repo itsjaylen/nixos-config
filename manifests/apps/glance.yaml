@@ -68,6 +68,7 @@ spec:
       labels:
         app: glance
     spec:
+      automountServiceAccountToken: false
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -80,6 +81,11 @@ spec:
       containers:
         - name: glance
           image: glanceapp/glance:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 8080

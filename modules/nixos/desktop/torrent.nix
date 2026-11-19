@@ -19,7 +19,7 @@ in
 
     services.qbittorrent = {
       enable = true;
-      openFirewall = true;
+      openFirewall = false;
       webuiPort = 9090;
 
       serverConfig = {

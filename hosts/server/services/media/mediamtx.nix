@@ -14,7 +14,7 @@ _:
     webrtc = true;
     srt = true;          # UDP 8890 in Docker
     api = true;
-    apiAddress = ":9997";
+    apiAddress = "127.0.0.1:9997";
 
     # Key: define a generic path so OBS can publish and ingestgo can query
     paths = {
@@ -30,7 +30,6 @@ _:
       8554   # RTSP
       8888   # HLS
       8889   # WebRTC
-      9997   # API
     ];
     allowedUDPPorts = [
       8890   # SRT

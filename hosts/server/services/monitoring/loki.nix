@@ -2,7 +2,10 @@
   services.loki = {
     enable = true;
     configuration = {
-      server.http_listen_port = 3100;
+      server = {
+        http_listen_address = "127.0.0.1";
+        http_listen_port = 3100;
+      };
       auth_enabled = false;
       common = {
         path_prefix = "/var/lib/loki";
@@ -51,6 +54,4 @@
 
   # Grant alloy permission to read systemd journal logs
   systemd.services.alloy.serviceConfig.SupplementaryGroups = [ "systemd-journal" ];
-
-  networking.firewall.allowedTCPPorts = [ 3100 ];
 }

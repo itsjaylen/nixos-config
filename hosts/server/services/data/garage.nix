@@ -27,7 +27,7 @@ in
 
     settings = {
       replication_factor = 1;
-      rpc_bind_addr = "[::]:3901";
+      rpc_bind_addr = "127.0.0.1:3901";
 
       # Match whichever DB file exists in /var/lib/garage/meta ("lmdb" or "sqlite")
       db_engine = "lmdb";

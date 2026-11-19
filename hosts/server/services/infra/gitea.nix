@@ -24,7 +24,7 @@
         SSH_PORT = 2222;
         SSH_DOMAIN = "git.arpa";
       };
-      service.DISABLE_REGISTRATION = false;
+      service.DISABLE_REGISTRATION = true;
       metrics.ENABLED = true;
       actions.ENABLED = true;
     };

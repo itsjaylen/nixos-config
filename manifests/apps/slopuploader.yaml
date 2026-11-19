@@ -13,6 +13,7 @@ spec:
       labels:
         app: slopuploader
     spec:
+      automountServiceAccountToken: false
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -24,6 +25,11 @@ spec:
       containers:
         - name: slopuploader
           image: git.itsjaylen.com/itsjaylen/slopuploader:0.2.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 8080

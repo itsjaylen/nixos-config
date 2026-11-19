@@ -18,6 +18,7 @@
   # Local Prometheus daemon (mirrors host & cluster node metrics alongside K3s Prometheus)
   services.prometheus = {
     enable = true;
+    listenAddress = "127.0.0.1";
     port = 9090;
 
     scrapeConfigs = [
@@ -60,7 +61,6 @@
   };
 
   networking.firewall.allowedTCPPorts = [
-    9090
     9187
     30090
   ];

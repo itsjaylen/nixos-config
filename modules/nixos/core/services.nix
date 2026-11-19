@@ -1,4 +1,5 @@
-_: {
+{ lib, ... }:
+{
   services = {
     fstrim.enable = true;
     fwupd.enable = true;
@@ -13,7 +14,9 @@ _: {
     openssh = {
       enable = true;
       settings = {
-        PasswordAuthentication = true;
+        PermitRootLogin = "no";
+        PasswordAuthentication = lib.mkDefault true;
+        KbdInteractiveAuthentication = lib.mkDefault false;
       };
     };
   };

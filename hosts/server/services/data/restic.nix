@@ -24,9 +24,9 @@ in
   environment.systemPackages = [ pkgs.restic ];
 
   programs.fish.shellAliases = {
-    restic-garage = "sudo env (sudo cat ${
+    restic-garage = ''sudo bash -c 'set -a; source ${
       config.sops.templates."restic-env".path
-    } | string match -v '^#*') restic -r s3:http://127.0.0.1:3900/my-bucket";
+    }; set +a; exec restic -r s3:http://127.0.0.1:3900/my-bucket "$@"' --'';
   };
 
   services.restic.backups = {
@@ -40,9 +40,10 @@ in
       # Feed decrypted S3 credentials and repository password
       environmentFile = config.sops.templates."restic-env".path;
 
-      # Dump PostgreSQL prior to snapshotting
+      # Dump PostgreSQL prior to snapshotting (0700 dir + 0600 dump file)
       backupPrepareCommand = ''
-        ${pkgs.coreutils}/bin/mkdir -p /var/backup/postgresql
+        umask 077
+        ${pkgs.coreutils}/bin/install -d -m 0700 /var/backup/postgresql
         ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dumpall | ${pkgs.gzip}/bin/gzip > /var/backup/postgresql/dump.sql.gz
       '';
 

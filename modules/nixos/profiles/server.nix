@@ -25,6 +25,11 @@ in
       ];
     };
 
+    services.openssh.settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
+
     # Expose Prometheus node metrics on all non-workstation hosts (server, k3s-agent, compute).
     custom.services.monitoring.nodeExporter = {
       enable = lib.mkDefault true;
