@@ -46,7 +46,9 @@
       git
       gnugrep
       gnused
+      go
       jq
+      ko
       nix
       nixos-rebuild
       nodejs
