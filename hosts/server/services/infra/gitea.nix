@@ -55,16 +55,12 @@
       nodejs
       wget
     ];
-
-    # Allow execution inside the runner's state directory, which systemd
-    # otherwise mounts noexec for DynamicUser services. Without this,
-    # npm install of esbuild (and other native binaries) fails with EACCES
-    # when install.js tries to spawnSync the binary to check its version.
-    serviceConfig.ExecPaths = [
-      "-/var/lib/gitea-runner"
-      "-/var/lib/private/gitea-runner"
-    ];
   };
+
+  systemd.services.gitea-runner-default.serviceConfig.ExecPaths = [
+    "-/var/lib/gitea-runner"
+    "-/var/lib/private/gitea-runner"
+  ];
 
   nix.settings.allowed-users = [ "gitea-runner" ];
 
