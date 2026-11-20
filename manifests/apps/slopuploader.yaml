@@ -24,7 +24,7 @@ spec:
                     values: ["small-services"]
       containers:
         - name: slopuploader
-          image: git.itsjaylen.com/itsjaylen/slopuploader:main-20261120035510-74d6ddd # {"$imagepolicy": "flux-system:slopuploader"}
+          image: git.itsjaylen.com/itsjaylen/slopuploader:main-20261120041405-fa34f20 # {"$imagepolicy": "flux-system:slopuploader"}
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
