@@ -54,9 +54,10 @@
       nixos-rebuild
       nodejs
       wget
-      gcc
     ];
   };
+
+  nix.settings.allowed-users = [ "gitea-runner" ];
 
   networking.firewall.allowedTCPPorts = [
     3000
