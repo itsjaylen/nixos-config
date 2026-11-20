@@ -17,6 +17,7 @@
       enable = true;
       role = "agent";
       serverAddr = "https://192.168.50.188:6443";
+      flannelNetworking = true;
       extraFlags = [ "--node-label=role=small-services" ];
     };
   };

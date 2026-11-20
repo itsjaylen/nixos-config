@@ -43,6 +43,7 @@
       curl
       findutils
       gawk
+      gcc
       git
       gnugrep
       gnused
