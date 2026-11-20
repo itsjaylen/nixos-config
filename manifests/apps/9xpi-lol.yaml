@@ -25,7 +25,7 @@ spec:
                     values: ["small-services"]
       containers:
         - name: slop-9xpi
-          image: git.itsjaylen.com/slop/9xpi.lol:main-20261120081749-43cfd3d # {"$imagepolicy": "flux-system:slop-9xpi"}
+          image: git.itsjaylen.com/slop/9xpi.lol:main-20261120231720-43f52ad # {"$imagepolicy": "flux-system:slop-9xpi"}
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
