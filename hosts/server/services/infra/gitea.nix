@@ -54,6 +54,7 @@
       nixos-rebuild
       nodejs
       wget
+      gcc
     ];
   };
 
