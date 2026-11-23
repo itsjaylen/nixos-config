@@ -8,3 +8,34 @@ spec:
     providers:
       kubernetesCRD:
         allowExternalNameServices: true
+
+    additionalArguments:
+      - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.email=bossjaylen145@gmail.com"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
+
+    persistence:
+      enabled: true
+      name: data
+      accessMode: ReadWriteOnce
+      size: 128Mi
+      path: /data
+
+    podSecurityContext:
+      fsGroup: 65532
+
+    deployment:
+      initContainers:
+        - name: volume-permissions
+          image: busybox:latest
+          command:
+            - "sh"
+            - "-c"
+            - "touch /data/acme.json && chmod 600 /data/acme.json && chown 65532:65532 /data/acme.json"
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+          volumeMounts:
+            - name: data
+              mountPath: /data

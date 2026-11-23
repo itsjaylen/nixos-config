@@ -82,6 +82,7 @@ Always enabled across all hosts:
 |---|---|---|
 | `custom.services.k3s.*` | `k3s.nix` | Control plane (`server`) or worker (`agent`), Flannel CNI firewall, `secrets/k3s.yaml` |
 | `custom.services.monitoring.nodeExporter.*` | `monitoring.nix` | Prometheus `node_exporter` (enabled by default on all `server` profile hosts) |
+| `custom.services.netbird.*` | `netbird.nix` | NetBird mesh VPN client targeting `https://netbird.itsjaylen.com:443` (enabled by default on all hosts, optional SOPS `autoLogin`) |
 | `custom.services.syncthing.enable` | `syncthing.nix` | Declarative Syncthing devices & `Shared` folder |
 | `custom.services.tailscale.*` | `tailscale.nix` | Tailscale mesh VPN (enabled by default on all hosts) |
 

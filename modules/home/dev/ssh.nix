@@ -57,6 +57,37 @@ _:
         User = "jaylen";
         IdentityFile = "~/.ssh/id_rsa";
       };
+
+      # NetBird mesh hosts (DNS suffix: netbird.selfhosted)
+      "server" = {
+        HostName = "server.netbird.selfhosted";
+        User = "jaylen";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
+      "k3s-agent" = {
+        HostName = "k3s-agent.netbird.selfhosted";
+        User = "jaylen";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
+      "compute" = {
+        HostName = "compute.netbird.selfhosted";
+        User = "jaylen";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
+      "desktop" = {
+        HostName = "desktop.netbird.selfhosted";
+        User = "jaylen";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
+      "laptop" = {
+        HostName = "laptop.netbird.selfhosted";
+        User = "jaylen";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
     };
   };
 

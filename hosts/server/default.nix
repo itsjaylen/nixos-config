@@ -15,6 +15,8 @@
     services = {
       syncthing.enable = true;
 
+      netbird.disableDns = true;
+
       tailscale = {
         extraUpFlags = [ "--ssh" ];
         extraSetFlags = [ "--accept-dns=false" ];

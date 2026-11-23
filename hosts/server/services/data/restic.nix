@@ -57,6 +57,7 @@ in
         "/var/backup/postgresql"
         "/var/lib/gitea"
         "/var/lib/immich"
+        "/var/lib/netbird-server"
         "/var/lib/obs-config"
         "/var/lib/private/gitea-runner"
         "/srv/minecraft"

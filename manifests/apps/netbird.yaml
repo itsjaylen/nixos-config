@@ -1,0 +1,88 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netbird-server-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 8082
+      targetPort: 8082
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netbird-dashboard-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 8083
+      targetPort: 8083
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: netbird-redirect-https
+  namespace: default
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: netbird-http
+  namespace: default
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`netbird.itsjaylen.com`)
+      kind: Rule
+      middlewares:
+        - name: netbird-redirect-https
+      services:
+        - name: netbird-dashboard-external
+          port: 8083
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: netbird
+  namespace: default
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # gRPC endpoints require cleartext HTTP/2 (h2c) to netbird-server
+    - match: Host(`netbird.itsjaylen.com`) && (PathPrefix(`/signalexchange.SignalExchange/`) || PathPrefix(`/management.ManagementService/`) || PathPrefix(`/management.ProxyService/`))
+      kind: Rule
+      priority: 1000
+      services:
+        - name: netbird-server-external
+          port: 8082
+          scheme: h2c
+          passHostHeader: true
+    # HTTP/WebSocket backend endpoints (API, embedded IdP OAuth2, Relay, WS proxy)
+    - match: Host(`netbird.itsjaylen.com`) && (PathPrefix(`/relay`) || PathPrefix(`/ws-proxy/`) || PathPrefix(`/api`) || PathPrefix(`/oauth2`))
+      kind: Rule
+      priority: 100
+      services:
+        - name: netbird-server-external
+          port: 8082
+          passHostHeader: true
+    # Web dashboard UI
+    - match: Host(`netbird.itsjaylen.com`)
+      kind: Rule
+      priority: 10
+      services:
+        - name: netbird-dashboard-external
+          port: 8083
+          passHostHeader: true
+  tls:
+    certResolver: letsencrypt

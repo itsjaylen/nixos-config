@@ -18,12 +18,7 @@ in
     # Headless/cluster nodes keep /tmp on disk rather than consuming RAM.
     custom.boot.tmpOnTmpfs = lib.mkDefault false;
 
-    custom.user = {
-      linger = lib.mkDefault true;
-      sshAuthorizedKeys = lib.mkDefault [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPCHsjBvdZ7/oqWa0YK1dD6NLSgr1d+eJk9YnrD3tAGj bossjaylen145@gmail.com"
-      ];
-    };
+    custom.user.linger = lib.mkDefault true;
 
     services.openssh.settings = {
       PasswordAuthentication = false;

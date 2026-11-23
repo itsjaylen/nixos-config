@@ -23,7 +23,8 @@ The homelab runs a 3-node K3s cluster managed declaratively through **Flux CD**,
   - 📤 `apps/slopuploader.yaml` — File uploader (scheduled on `role=small-services`, NodePort `30080`)
   - 🧭 `apps/glance.yaml` — Stateless homelab dashboard (ConfigMap + Deployment on `role=small-services`, NodePort `30088`, Traefik `glance.arpa`)
   - 🐙 `apps/gitea.yaml` — ExternalName + Traefik `IngressRoute` (`git.arpa` -> `192.168.50.188:3000`)
-  - 🚦 `apps/traefik-config.yaml` — Enables `allowExternalNameServices` in Traefik
+  - 🐦 `apps/netbird.yaml` — ExternalName + Traefik `IngressRoute` (`netbird.itsjaylen.com` -> `192.168.50.188:8082` h2c/HTTP + `:8083` dashboard, Let's Encrypt TLS)
+  - 🚦 `apps/traefik-config.yaml` — Enables `allowExternalNameServices` + Let's Encrypt TLS-ALPN-01 certResolver (`letsencrypt`) with persistent `/data/acme.json` in Traefik
   - ⚖️ `descheduler.yaml` — Keeps pods balanced according to affinity rules every 10 minutes
   - 📊 `monitoring/kube-prometheus-stack.yaml` — Cluster Prometheus (NodePort `30090`)
 
