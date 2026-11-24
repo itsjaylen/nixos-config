@@ -48,7 +48,7 @@ in
     # once the self-hosted NetBird server is up and a reusable setup key is created.
     autoLogin = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      default = true;
       description = "Automatically enroll the peer using the SOPS-managed setup key (`netbird_setup_key` in secrets/common.yaml).";
     };
 
