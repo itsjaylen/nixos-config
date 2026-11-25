@@ -44,6 +44,17 @@ in
       description = "Disable NetBird DNS management (recommended on hosts running a local DNS server like AdGuard Home).";
     };
 
+    useRoutingFeatures = lib.mkOption {
+      type = lib.types.enum [
+        "none"
+        "client"
+        "server"
+        "both"
+      ];
+      default = "client";
+      description = "NetBird routing features (exit nodes / network routes): 'client' sets loose RPF, 'server' enables IP forwarding, 'both' enables both.";
+    };
+
     # Flip to true after adding `netbird_setup_key` to `secrets/common.yaml`
     # once the self-hosted NetBird server is up and a reusable setup key is created.
     autoLogin = lib.mkOption {
@@ -67,6 +78,7 @@ in
 
     services.netbird = {
       ui.enable = cfg.ui;
+      inherit (cfg) useRoutingFeatures;
 
       clients.default = {
         name = "netbird";

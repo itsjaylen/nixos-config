@@ -5,8 +5,7 @@ _: {
       http.address = "0.0.0.0:3005";
       dns = {
         bind_hosts = [
-          "127.0.0.1"
-          "192.168.50.188"
+          "0.0.0.0"
         ];
         port = 53;
         upstream_dns = [
