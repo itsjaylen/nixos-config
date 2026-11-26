@@ -277,6 +277,7 @@ let
       coreutils
       gawk
       getent
+      gnugrep
       iproute2
       nftables
       openresolv
@@ -463,10 +464,25 @@ let
       EOF
 
       # Switch host DNS to AirVPN DNS to prevent DNS leaks (restored on airvpn down)
+      # With systemd-resolved, per-domain split DNS (e.g. NetBird *.netbird.selfhosted on wt0
+      # and Tailscale MagicDNS on tailscale0) continues working while all default queries go to AirVPN.
       ${lib.optionalString (ft.manageDns && ft.routingMode == "full") ''
         if systemctl is-active --quiet systemd-resolved 2>/dev/null; then
+          # Disable DefaultRoute on non-VPN physical links so resolved won't leak queries in parallel
+          rm -f /run/airvpn-resolved-links
+          while read -r iface; do
+            case "$iface" in
+              ""|"$HOST_VETH"|lo|wt0|tailscale0) continue ;;
+            esac
+            if resolvectl default-route "$iface" 2>/dev/null | grep -qi ': yes'; then
+              echo "$iface" >> /run/airvpn-resolved-links
+              resolvectl default-route "$iface" false 2>/dev/null || true
+            fi
+          done < <(ip -o link show | awk -F': ' '{ split($2, a, "@"); print a[1] }')
+
           resolvectl dns "$HOST_VETH" ${lib.concatMapStringsSep " " lib.escapeShellArg cfg.dns}
           resolvectl domain "$HOST_VETH" "~."
+          resolvectl default-route "$HOST_VETH" true
         else
           {
             ${lib.concatMapStringsSep "\n" (d: "echo 'nameserver ${d}'") cfg.dns}
@@ -496,6 +512,12 @@ let
       ${lib.optionalString ft.manageDns ''
         if systemctl is-active --quiet systemd-resolved 2>/dev/null; then
           resolvectl revert "$HOST_VETH" 2>/dev/null || true
+          if [[ -f /run/airvpn-resolved-links ]]; then
+            while read -r iface; do
+              [[ -n "$iface" ]] && resolvectl default-route "$iface" true 2>/dev/null || true
+            done < /run/airvpn-resolved-links
+            rm -f /run/airvpn-resolved-links
+          fi
         else
           resolvconf -d "$HOST_VETH" 2>/dev/null || true
         fi
@@ -534,9 +556,11 @@ let
     exec ${pkgs.iproute2}/bin/ip netns exec "$NETNS" \
       ${pkgs.util-linux}/bin/unshare --mount --propagation slave -- \
       ${pkgs.bash}/bin/bash -c '
-        if [[ -d /run/nscd ]]; then
-          '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs /run/nscd 2>/dev/null || true
-        fi
+        for d in /run/nscd /run/systemd/resolve; do
+          if [[ -d "$d" ]]; then
+            '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs "$d" 2>/dev/null || true
+          fi
+        done
         exec '"${pkgs.util-linux}/bin/setpriv"' \
           --reuid="$1" \
           --regid="$2" \
@@ -573,9 +597,11 @@ let
       exec ${pkgs.iproute2}/bin/ip netns exec ${lib.escapeShellArg ns.namespace} \
         ${pkgs.util-linux}/bin/unshare --mount --propagation slave -- \
         ${pkgs.bash}/bin/bash -c '
-          if [[ -d /run/nscd ]]; then
-            '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs /run/nscd 2>/dev/null || true
-          fi
+          for d in /run/nscd /run/systemd/resolve; do
+            if [[ -d "$d" ]]; then
+              '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs "$d" 2>/dev/null || true
+            fi
+          done
           exec "$@"
         ' _ "$@"
     fi
@@ -802,9 +828,10 @@ let
           BindReadOnlyPaths = [
             "/etc/netns/${ns.namespace}/resolv.conf:/etc/resolv.conf"
           ];
-          # Prevent glibc from querying host nscd over /run/nscd/socket (blocks DNS leaks)
+          # Prevent glibc from querying host nscd or systemd-resolved sockets (blocks DNS leaks)
           InaccessiblePaths = [
             "-/run/nscd"
+            "-/run/systemd/resolve"
           ];
         };
       };
@@ -1159,6 +1186,11 @@ in
         mode = "0400";
       };
     };
+
+    # Enable systemd-resolved on full-tunnel hosts so per-domain split DNS
+    # (e.g. NetBird *.netbird.selfhosted on wt0, Tailscale MagicDNS on tailscale0)
+    # continues working while all default queries route exclusively through AirVPN DNS.
+    services.resolved.enable = lib.mkIf (ft.enable && ft.manageDns) (lib.mkDefault true);
 
     # Group used by `airvpn-bypass` / `airvpn bypass` for per-app split tunneling
     users.groups.airvpn-bypass = { };
