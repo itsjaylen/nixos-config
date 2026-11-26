@@ -26,7 +26,7 @@
     services.airvpn = {
       enable = true;
       endpoint = "america3.vpn.airdns.org:1637";
-      serverPublicKey = "zgxQkIOoq1xzi0mjKduzrF8fWt1QdmvQDFH3SI5McSk=";
+      serverPublicKey = "PyLCXAQT8KkM4T+dUsOQfn+Ub3pGxfGlxkIApuig+hk=";
       ipv4Address = "10.184.54.126/32"; # e.g. "10.128.x.y/32"
       ipv6Address = null; # e.g. "fd7d:76ee:e68f:a993::xxxx/128"
       # dns = [ "10.128.0.1" "fd7d:76ee:e68f:a993::1" ];
