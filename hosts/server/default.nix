@@ -41,7 +41,7 @@
       airvpn = {
         enable = true;
         endpoint = "america3.vpn.airdns.org:1637";
-        serverPublicKey = "SLkIT9mPJCaCREFv67DpoONsWJISKOMpS+qb0XqBfUY=";
+        serverPublicKey = "PyLCXAQT8KkM4T+dUsOQfn+Ub3pGxfGlxkIApuig+hk=";
         ipv4Address = "10.173.203.68/32"; # e.g. "10.128.x.y/32"
         ipv6Address = null;
         fullTunnel.enable = false; # Keep server host traffic untouched
