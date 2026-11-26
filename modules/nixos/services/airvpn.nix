@@ -9,10 +9,12 @@ let
   cfg = config.custom.services.airvpn;
   ft = cfg.fullTunnel;
   ns = cfg.confinement;
+  en = cfg.exitNode;
 
   wgFwmark = 51821;
   bypassFwmark = 51822;
   routingTable = 51821;
+  exitNodeTable = 51822;
 
   hasIpv6 = cfg.ipv6Address != null;
 
@@ -535,6 +537,134 @@ let
   };
 
   # ---------------------------------------------------------------------------
+  # Mesh Exit-Node -> AirVPN Routing Scripts (Tailscale / NetBird exit clients)
+  # ---------------------------------------------------------------------------
+  exitNodeUp = pkgs.writeShellApplication {
+    name = "airvpn-exit-node-up";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+      iproute2
+      nftables
+    ];
+    text = ''
+      set -euo pipefail
+
+      HOST_VETH=${lib.escapeShellArg ns.hostVeth}
+      NS_IP4=${lib.escapeShellArg ns.nsIp4}
+      ${lib.optionalString hasIpv6 "NS_IP6=${lib.escapeShellArg ns.nsIp6}"}
+      EXIT_TABLE=${toString exitNodeTable}
+
+      clear_exit_rules() {
+        local family="$1"
+        local pref
+        while read -r pref; do
+          [[ -n "$pref" ]] && ip "$family" rule del pref "$pref" 2>/dev/null || true
+        done < <(ip "$family" rule show | awk -F: '$1 >= 5400 && $1 <= 5499 { print $1 }' | sort -rn)
+      }
+
+      clear_exit_rules -4
+      clear_exit_rules -6
+
+      # Dedicated routing table for exit-node clients -> AirVPN namespace
+      ip -4 route replace default via "$NS_IP4" dev "$HOST_VETH" table "$EXIT_TABLE"
+      ${
+        if hasIpv6 then
+          ''ip -6 route replace default via "$NS_IP6" dev "$HOST_VETH" table "$EXIT_TABLE"''
+        else
+          ''ip -6 route replace blackhole default table "$EXIT_TABLE"''
+      }
+
+      # Policy rules at priority 5400-5499 match ONLY forwarded packets arriving on mesh interfaces.
+      # Host's own traffic (SSH, K3s, AdGuard, public ingress) never matches `iif <mesh>` and stays untouched.
+      EXIT_IFACES=(${lib.concatMapStringsSep " " lib.escapeShellArg en.interfaces})
+      for iface in "''${EXIT_IFACES[@]}"; do
+        # 5408: AirVPN internal DNS routes via AirVPN
+        ${lib.concatMapStringsSep "\n" (
+          d: ''ip -4 rule add pref 5408 iif "$iface" to ${lib.escapeShellArg "${d}/32"} lookup "$EXIT_TABLE"''
+        ) dnsV4}
+        ${lib.optionalString hasIpv6 (
+          lib.concatMapStringsSep "\n" (
+            d: ''ip -6 rule add pref 5408 iif "$iface" to ${lib.escapeShellArg "${d}/128"} lookup "$EXIT_TABLE"''
+          ) dnsV6
+        )}
+
+        # 5410: Optional LAN / RFC1918 / CGNAT bypass so exit clients can still reach local services
+        ${lib.optionalString en.bypassLan (
+          lib.concatMapStringsSep "\n" (
+            c: ''ip -4 rule add pref 5410 iif "$iface" to ${lib.escapeShellArg c} lookup main''
+          ) lanCidrsV4
+        )}
+        ${lib.optionalString en.bypassLan (
+          lib.concatMapStringsSep "\n" (
+            c: ''ip -6 rule add pref 5410 iif "$iface" to ${lib.escapeShellArg c} lookup main''
+          ) lanCidrsV6
+        )}
+
+        # 5420: Preserve specific local/mesh routes in main (K3s, NetBird, Docker, LAN)
+        ip -4 rule add pref 5420 iif "$iface" lookup main suppress_prefixlength 0
+        ip -6 rule add pref 5420 iif "$iface" lookup main suppress_prefixlength 0
+
+        # 5450: Send all remaining internet traffic from exit clients into AirVPN
+        ip -4 rule add pref 5450 iif "$iface" lookup "$EXIT_TABLE"
+        ip -6 rule add pref 5450 iif "$iface" lookup "$EXIT_TABLE"
+      done
+
+      nft delete table inet airvpn_exit 2>/dev/null || true
+      nft -f - <<EOF
+      table inet airvpn_exit {
+        chain forward {
+          type filter hook forward priority filter; policy accept;
+          ct state established,related accept
+          ${lib.optionalString (en.interfaces != [ ]) ''
+            iifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } oifname "$HOST_VETH" tcp flags syn tcp option maxseg size set rt mtu
+            iifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } oifname "$HOST_VETH" accept
+            ${lib.optionalString en.killswitch ''
+              iifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } oifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } accept
+              ${lib.optionalString en.bypassLan ''
+                iifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } ip daddr { ${lib.concatStringsSep ", " lanCidrsV4} } accept
+                iifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } ip6 daddr { ${lib.concatStringsSep ", " lanCidrsV6} } accept
+              ''}
+              iifname { ${lib.concatMapStringsSep ", " (i: ''"${i}"'') en.interfaces} } counter drop
+            ''}
+          ''}
+        }
+
+        chain postrouting {
+          type nat hook postrouting priority srcnat; policy accept;
+          # Masquerade exit-client source IPs onto avpn-host so the AirVPN namespace routes replies back cleanly
+          oifname "$HOST_VETH" masquerade
+        }
+      }
+      EOF
+    '';
+  };
+
+  exitNodeDown = pkgs.writeShellApplication {
+    name = "airvpn-exit-node-down";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+      iproute2
+      nftables
+    ];
+    text = ''
+      set -euo pipefail
+
+      EXIT_TABLE=${toString exitNodeTable}
+
+      nft delete table inet airvpn_exit 2>/dev/null || true
+
+      for family in -4 -6; do
+        while read -r pref; do
+          [[ -n "$pref" ]] && ip "$family" rule del pref "$pref" 2>/dev/null || true
+        done < <(ip "$family" rule show | awk -F: '$1 >= 5400 && $1 <= 5499 { print $1 }' | sort -rn)
+        ip "$family" route flush table "$EXIT_TABLE" 2>/dev/null || true
+      done
+    '';
+  };
+
+  # ---------------------------------------------------------------------------
   # Privileged-Setup / Immediately-Drop-Privileges Split-Tunnel Helpers
   # ---------------------------------------------------------------------------
   airvpnNetnsExec = pkgs.writeShellScriptBin "airvpn-netns-exec" ''
@@ -638,20 +768,22 @@ let
       NETNS=${lib.escapeShellArg ns.namespace}
       WG_IFACE=${lib.escapeShellArg cfg.interface}
       FULL_ENABLED=${if ft.enable then "true" else "false"}
+      EXIT_ENABLED=${if en.enable then "true" else "false"}
 
       usage() {
         cat <<'EOF'
       Usage: airvpn <command>
 
       Commands:
-        up              Enable host-wide AirVPN tunnel (with split-tunneling & killswitch)
-        down            Disable host-wide AirVPN tunnel (isolated netns & confined services stay up)
-        toggle          Toggle host-wide AirVPN tunnel on/off
-        status          Show tunnel, namespace, WireGuard, and confined service status
-        check           Verify public exit IPs (host, isolated netns, and bypass)
-        reconnect       Restart AirVPN WireGuard namespace (re-resolves endpoint)
-        run <cmd...>    Run a command strictly inside the isolated AirVPN namespace
-        bypass <cmd...> Run a command bypassing the host-wide AirVPN tunnel
+        up                      Enable host-wide AirVPN tunnel (with split-tunneling & killswitch)
+        down                    Disable host-wide AirVPN tunnel (isolated netns & confined services stay up)
+        toggle                  Toggle host-wide AirVPN tunnel on/off
+        exit-node <on|off|toggle> Route Tailscale/NetBird exit-node clients through AirVPN (or home WAN)
+        status                  Show tunnel, namespace, exit-node, WireGuard, and confined service status
+        check                   Verify public exit IPs (host, isolated netns, and bypass)
+        reconnect               Restart AirVPN WireGuard namespace (re-resolves endpoint)
+        run <cmd...>            Run a command strictly inside the isolated AirVPN namespace
+        bypass <cmd...>         Run a command bypassing the host-wide AirVPN tunnel
       EOF
       }
 
@@ -688,14 +820,55 @@ let
             echo "AirVPN full-tunnel: ON"
           fi
           ;;
+        exit-node)
+          if [[ "$EXIT_ENABLED" != "true" ]]; then
+            echo "Exit-node AirVPN routing is disabled on this host (custom.services.airvpn.exitNode.enable = false)." >&2
+            exit 1
+          fi
+          sub="''${1:-status}"
+          case "$sub" in
+            on|up|start)
+              /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl start airvpn-exit-node.service
+              echo "Exit-node routing via AirVPN: ON (interfaces: ${lib.concatStringsSep ", " en.interfaces})"
+              ;;
+            off|down|stop)
+              /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl stop airvpn-exit-node.service
+              echo "Exit-node routing via AirVPN: OFF (exit-node clients now use direct host WAN)"
+              ;;
+            toggle)
+              if ${pkgs.systemd}/bin/systemctl is-active --quiet airvpn-exit-node.service; then
+                /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl stop airvpn-exit-node.service
+                echo "Exit-node routing via AirVPN: OFF (direct host WAN)"
+              else
+                /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl start airvpn-exit-node.service
+                echo "Exit-node routing via AirVPN: ON"
+              fi
+              ;;
+            status)
+              en_state="$(${pkgs.systemd}/bin/systemctl is-active airvpn-exit-node.service || true)"
+              echo "Exit-node routing via AirVPN: $en_state (interfaces: ${lib.concatStringsSep ", " en.interfaces})"
+              ;;
+            *)
+              echo "Usage: airvpn exit-node <on|off|toggle|status>" >&2
+              exit 1
+              ;;
+          esac
+          ;;
         reconnect)
           was_full=0
+          was_exit=0
           if [[ "$FULL_ENABLED" == "true" ]] && ${pkgs.systemd}/bin/systemctl is-active --quiet airvpn-full-tunnel.service; then
             was_full=1
+          fi
+          if [[ "$EXIT_ENABLED" == "true" ]] && ${pkgs.systemd}/bin/systemctl is-active --quiet airvpn-exit-node.service; then
+            was_exit=1
           fi
           /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl restart airvpn-netns.service
           if (( was_full == 1 )); then
             /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl start airvpn-full-tunnel.service
+          fi
+          if (( was_exit == 1 )); then
+            /run/wrappers/bin/sudo ${pkgs.systemd}/bin/systemctl start airvpn-exit-node.service
           fi
           echo "AirVPN reconnected."
           ;;
@@ -707,6 +880,10 @@ let
             echo "Host full-tunnel:            $ft_state (mode=${ft.routingMode}, killswitch=${lib.boolToString ft.killswitch})"
           else
             echo "Host full-tunnel:            disabled (confinement-only host)"
+          fi
+          if [[ "$EXIT_ENABLED" == "true" ]]; then
+            en_state="$(${pkgs.systemd}/bin/systemctl is-active airvpn-exit-node.service || true)"
+            echo "Exit-node via AirVPN:        $en_state (interfaces: ${lib.concatStringsSep ", " en.interfaces}, killswitch=${lib.boolToString en.killswitch})"
           fi
           ${lib.optionalString (ns.services != [ ]) ''
             echo "Confined services:           ${lib.concatStringsSep ", " ns.services}"
@@ -1155,6 +1332,37 @@ in
         description = "Destination UDP ports that always bypass AirVPN in full-tunnel mode.";
       };
     };
+
+    exitNode = {
+      enable = lib.mkEnableOption "Allow routing mesh VPN exit-node traffic (Tailscale/NetBird) through AirVPN without affecting host traffic";
+
+      autoStart = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Automatically route exit-node client traffic through AirVPN at boot (when false, clients exit via direct host WAN until toggled with `airvpn exit-node on`).";
+      };
+
+      interfaces = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [
+          "tailscale0"
+          "wt0"
+        ];
+        description = "Mesh VPN interfaces whose forwarded exit-node traffic routes through AirVPN when active.";
+      };
+
+      bypassLan = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Allow exit-node clients to reach local LAN/RFC1918/CGNAT subnets directly instead of routing them into AirVPN.";
+      };
+
+      killswitch = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "When exit-node AirVPN routing is active, drop non-LAN forwarded traffic from exit-node interfaces that attempts to leave via physical WAN.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -1170,6 +1378,10 @@ in
       {
         assertion = cfg.dns != [ ];
         message = "custom.services.airvpn.dns must contain at least one DNS server (e.g. [ \"10.128.0.1\" ]).";
+      }
+      {
+        assertion = !en.enable || en.interfaces != [ ];
+        message = "custom.services.airvpn.exitNode.interfaces must not be empty when exitNode is enabled.";
       }
     ];
 
@@ -1188,6 +1400,11 @@ in
         owner = "root";
         mode = "0400";
       };
+    };
+
+    boot.kernel.sysctl = lib.mkIf en.enable {
+      "net.ipv4.ip_forward" = lib.mkDefault 1;
+      "net.ipv6.conf.all.forwarding" = lib.mkDefault 1;
     };
 
     # Enable systemd-resolved on full-tunnel hosts so per-domain split DNS
@@ -1287,6 +1504,18 @@ in
             options = [ "NOPASSWD" ];
           }
           {
+            command = "${pkgs.systemd}/bin/systemctl start airvpn-exit-node.service";
+            options = [ "NOPASSWD" ];
+          }
+          {
+            command = "${pkgs.systemd}/bin/systemctl stop airvpn-exit-node.service";
+            options = [ "NOPASSWD" ];
+          }
+          {
+            command = "${pkgs.systemd}/bin/systemctl restart airvpn-exit-node.service";
+            options = [ "NOPASSWD" ];
+          }
+          {
             command = "${pkgs.iproute2}/bin/ip netns exec ${ns.namespace} ${pkgs.wireguard-tools}/bin/wg show ${cfg.interface}";
             options = [ "NOPASSWD" ];
           }
@@ -1331,6 +1560,21 @@ in
               RemainAfterExit = true;
               ExecStart = "${fullTunnelUp}/bin/airvpn-full-tunnel-up";
               ExecStop = "${fullTunnelDown}/bin/airvpn-full-tunnel-down";
+            };
+          };
+        })
+        (lib.mkIf en.enable {
+          airvpn-exit-node = {
+            description = "Route mesh VPN exit-node traffic (${lib.concatStringsSep ", " en.interfaces}) through AirVPN";
+            bindsTo = [ "airvpn-netns.service" ];
+            after = [ "airvpn-netns.service" ];
+            wantedBy = lib.optionals en.autoStart [ "multi-user.target" ];
+            restartTriggers = [ exitNodeUp ];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              ExecStart = "${exitNodeUp}/bin/airvpn-exit-node-up";
+              ExecStop = "${exitNodeDown}/bin/airvpn-exit-node-down";
             };
           };
         })

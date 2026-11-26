@@ -18,8 +18,15 @@
       netbird.disableDns = true;
 
       tailscale = {
-        extraUpFlags = [ "--ssh" ];
-        extraSetFlags = [ "--accept-dns=false" ];
+        useRoutingFeatures = "server";
+        extraUpFlags = [
+          "--ssh"
+          "--advertise-exit-node"
+        ];
+        extraSetFlags = [
+          "--accept-dns=false"
+          "--advertise-exit-node"
+        ];
       };
 
       k3s = {
@@ -28,13 +35,13 @@
         flannelNetworking = true;
       };
 
-      # Optional: Isolated AirVPN confinement for server services/containers that must never
-      # leak the server's real IP (host routing, K3s, NetBird, Tailscale, AdGuard, SSH remain untouched).
+      # Optional: Isolated AirVPN confinement + exit-node routing on server
+      # (host routing, K3s, NetBird, Tailscale, AdGuard, SSH remain untouched).
       # Add `airvpn/server/{private_key,preshared_key}` to `secrets/server/airvpn.yaml` before enabling.
       # airvpn = {
       #   enable = true;
       #   endpoint = "us3.vpn.airdns.org:1637";
-      #   serverPublicKey = "";
+      #   serverPublicKey = "PyLCXAQT8KkM4T+dUsOQfn+Ub3pGxfGlxkIApuig+hk=";
       #   ipv4Address = ""; # e.g. "10.128.x.y/32"
       #   ipv6Address = null;
       #   fullTunnel.enable = false; # Keep server host traffic untouched
@@ -43,6 +50,13 @@
       #     services = [ ]; # Systemd services to lock inside the AirVPN namespace
       #     ociContainers = [ ]; # Podman OCI containers to lock inside the AirVPN namespace
       #     portMappings = [ ]; # Local host/LAN access to confined service WebUIs/APIs
+      #   };
+      #   exitNode = {
+      #     enable = true; # Enables `airvpn exit-node on|off|toggle` for Tailscale/NetBird exit clients
+      #     autoStart = false; # true = always route exit-node clients via AirVPN; false = home WAN until toggled on
+      #     interfaces = [ "tailscale0" "wt0" ];
+      #     bypassLan = true;
+      #     killswitch = true;
       #   };
       # };
     };
