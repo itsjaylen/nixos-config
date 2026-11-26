@@ -38,27 +38,27 @@
       # Optional: Isolated AirVPN confinement + exit-node routing on server
       # (host routing, K3s, NetBird, Tailscale, AdGuard, SSH remain untouched).
       # Add `airvpn/server/{private_key,preshared_key}` to `secrets/server/airvpn.yaml` before enabling.
-      # airvpn = {
-      #   enable = true;
-      #   endpoint = "us3.vpn.airdns.org:1637";
-      #   serverPublicKey = "PyLCXAQT8KkM4T+dUsOQfn+Ub3pGxfGlxkIApuig+hk=";
-      #   ipv4Address = ""; # e.g. "10.128.x.y/32"
-      #   ipv6Address = null;
-      #   fullTunnel.enable = false; # Keep server host traffic untouched
-      #   forwardedPorts = [ ]; # AirVPN forwarded ports for public-facing confined services
-      #   confinement = {
-      #     services = [ ]; # Systemd services to lock inside the AirVPN namespace
-      #     ociContainers = [ ]; # Podman OCI containers to lock inside the AirVPN namespace
-      #     portMappings = [ ]; # Local host/LAN access to confined service WebUIs/APIs
-      #   };
-      #   exitNode = {
-      #     enable = true; # Enables `airvpn exit-node on|off|toggle` for Tailscale/NetBird exit clients
-      #     autoStart = false; # true = always route exit-node clients via AirVPN; false = home WAN until toggled on
-      #     interfaces = [ "tailscale0" "wt0" ];
-      #     bypassLan = true;
-      #     killswitch = true;
-      #   };
-      # };
+      airvpn = {
+        enable = true;
+        endpoint = "america3.vpn.airdns.org:1637";
+        serverPublicKey = "SLkIT9mPJCaCREFv67DpoONsWJISKOMpS+qb0XqBfUY=";
+        ipv4Address = "10.173.203.68/32"; # e.g. "10.128.x.y/32"
+        ipv6Address = null;
+        fullTunnel.enable = false; # Keep server host traffic untouched
+        forwardedPorts = [ ]; # AirVPN forwarded ports for public-facing confined services
+        confinement = {
+          services = [ ]; # Systemd services to lock inside the AirVPN namespace
+          ociContainers = [ ]; # Podman OCI containers to lock inside the AirVPN namespace
+          portMappings = [ ]; # Local host/LAN access to confined service WebUIs/APIs
+        };
+        exitNode = {
+          enable = true; # Enables `airvpn exit-node on|off|toggle` for Tailscale/NetBird exit clients
+          autoStart = false; # true = always route exit-node clients via AirVPN; false = home WAN until toggled on
+          interfaces = [ "tailscale0" "wt0" ];
+          bypassLan = true;
+          killswitch = true;
+        };
+      };
     };
   };
 }
