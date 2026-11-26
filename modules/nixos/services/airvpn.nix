@@ -556,11 +556,12 @@ let
     exec ${pkgs.iproute2}/bin/ip netns exec "$NETNS" \
       ${pkgs.util-linux}/bin/unshare --mount --propagation slave -- \
       ${pkgs.bash}/bin/bash -c '
-        for d in /run/nscd /run/systemd/resolve; do
-          if [[ -d "$d" ]]; then
-            '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs "$d" 2>/dev/null || true
-          fi
-        done
+        if [[ -d /run/nscd ]]; then
+          '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs /run/nscd 2>/dev/null || true
+        fi
+        if [[ -S /run/systemd/resolve/io.systemd.Resolve ]]; then
+          '"${pkgs.util-linux}/bin/mount"' --bind /dev/null /run/systemd/resolve/io.systemd.Resolve 2>/dev/null || true
+        fi
         exec '"${pkgs.util-linux}/bin/setpriv"' \
           --reuid="$1" \
           --regid="$2" \
@@ -597,11 +598,12 @@ let
       exec ${pkgs.iproute2}/bin/ip netns exec ${lib.escapeShellArg ns.namespace} \
         ${pkgs.util-linux}/bin/unshare --mount --propagation slave -- \
         ${pkgs.bash}/bin/bash -c '
-          for d in /run/nscd /run/systemd/resolve; do
-            if [[ -d "$d" ]]; then
-              '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs "$d" 2>/dev/null || true
-            fi
-          done
+          if [[ -d /run/nscd ]]; then
+            '"${pkgs.util-linux}/bin/mount"' -t tmpfs -o mode=0000,size=1k tmpfs /run/nscd 2>/dev/null || true
+          fi
+          if [[ -S /run/systemd/resolve/io.systemd.Resolve ]]; then
+            '"${pkgs.util-linux}/bin/mount"' --bind /dev/null /run/systemd/resolve/io.systemd.Resolve 2>/dev/null || true
+          fi
           exec "$@"
         ' _ "$@"
     fi
@@ -828,10 +830,11 @@ let
           BindReadOnlyPaths = [
             "/etc/netns/${ns.namespace}/resolv.conf:/etc/resolv.conf"
           ];
-          # Prevent glibc from querying host nscd or systemd-resolved sockets (blocks DNS leaks)
+          # Prevent glibc from querying host nscd or systemd-resolved sockets (blocks DNS leaks
+          # without hiding /run/systemd/resolve/stub-resolv.conf which /etc/resolv.conf symlinks to)
           InaccessiblePaths = [
             "-/run/nscd"
-            "-/run/systemd/resolve"
+            "-/run/systemd/resolve/io.systemd.Resolve"
           ];
         };
       };
