@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nix-minecraft = {
-      url = "github:Infinidoge/nix-minecraft";
+    url = "github:Infinidoge/nix-minecraft";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -97,6 +97,11 @@
     bootvine = {
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    ogkm-experimental = {
+      url = "github:kakra/ogkm-experimental";
+      flake = false;
     };
   };
 
