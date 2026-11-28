@@ -103,6 +103,11 @@
       url = "github:kakra/ogkm-experimental";
       flake = false;
     };
+
+    umbriel = {
+      url = "github:noctalia-dev/umbriel/cachix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
