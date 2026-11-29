@@ -84,7 +84,7 @@
       time = {
         format = "[](fg:color8 bg:color4)[ ](bg:color8 fg:color5)[](fg:color8 bg:color4)[(bg:color8 fg:color5) $time](fg:color3 bg:color4)[](fg:color4) ";
         disabled = false;
-        time_format = "%R";
+        time_format = "%-I:%M %p";
       };
 
       python = {

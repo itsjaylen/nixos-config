@@ -83,7 +83,6 @@
       noise 0.0
   }
 
-  spawn-sh-at-startup "niri-session-manager"
   spawn-sh-at-startup "kdeconnectd"
   spawn-sh-at-startup "noctalia"
   spawn-at-startup "/run/current-system/sw/libexec/polkit-kde-authentication-agent-1"

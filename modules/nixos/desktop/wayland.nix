@@ -11,16 +11,21 @@ in
 {
   imports = [
     inputs.niri-session-manager.nixosModules.niri-session-manager
+    inputs.umbriel.nixosModules.default
   ];
 
   options.custom.desktop.wayland = {
-    enable = lib.mkEnableOption "Niri Wayland compositor, portals, and desktop integration";
+    enable = lib.mkEnableOption "Wayland compositors (Niri, Umbriel), portals, and desktop integration";
   };
 
   config = lib.mkIf cfg.enable {
     programs.niri.enable = true;
+    programs.umbriel.enable = true;
     programs.xwayland.enable = true;
     services.niri-session-manager.enable = true;
+
+    # Only run niri-session-manager in Niri sessions (not under Umbriel)
+    systemd.user.services.niri-session-manager.unitConfig.ConditionEnvironment = "NIRI_SOCKET";
 
     programs.nix-ld = {
       enable = true;
@@ -42,8 +47,7 @@ in
       QT_QPA_PLATFORM = "wayland;xcb";
       GDK_BACKEND = "wayland,x11,*";
 
-      # Desktop session metadata
-      XDG_CURRENT_DESKTOP = "niri";
+      # Desktop session metadata (XDG_CURRENT_DESKTOP is set by each compositor session)
       XDG_SESSION_TYPE = "wayland";
       LD_LIBRARY_PATH = "${pkgs.libglvnd}/lib";
       __GL_THREADED_OPTIMIZATIONS = "0";
@@ -70,10 +74,15 @@ in
       portal = {
         enable = true;
         xdgOpenUsePortal = true;
-        extraPortals = lib.mkForce [
-          pkgs.xdg-desktop-portal-hyprland
-          pkgs.xdg-desktop-portal-gtk
-        ];
+        extraPortals = lib.mkForce (
+          [
+            pkgs.xdg-desktop-portal-hyprland
+            pkgs.xdg-desktop-portal-gtk
+          ]
+          ++ lib.optional (
+            config.programs.umbriel.portalPackage != null
+          ) config.programs.umbriel.portalPackage
+        );
         config = {
           niri = lib.mkForce {
             default = [

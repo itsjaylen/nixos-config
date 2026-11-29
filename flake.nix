@@ -104,9 +104,11 @@
       flake = false;
     };
 
-    umbriel = {
-      url = "github:noctalia-dev/umbriel/cachix";
-      inputs.nixpkgs.follows = "nixpkgs";
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+
+    community-umbriel-shaders = {
+      url = "github:noctalia-dev/community-umbriel-shaders";
+      flake = false;
     };
   };
 
