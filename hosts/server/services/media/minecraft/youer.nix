@@ -18,7 +18,7 @@ let
   # Update via /home/jaylen/youer-pack/sync-pack.sh (commits, pushes, and updates packHash).
   modpack = pkgs.fetchPackwizModpack {
     url = "http://192.168.50.188:3000/itsjaylen/youer-pack/raw/branch/main/pack.toml";
-    packHash = "sha256-qMQmsCBJLCxSKbyUYZFjrik9Hklj1Z9Gawr+NWCfBLA=";
+    packHash = "sha256-KvAYemVPlxFNlT2PVyxX+h33WNzW5qWPxzcAK7LcryY=";
   };
 in
 {
