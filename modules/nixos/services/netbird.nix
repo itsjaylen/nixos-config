@@ -44,6 +44,12 @@ in
       description = "Disable NetBird DNS management (recommended on hosts running a local DNS server like AdGuard Home).";
     };
 
+    disableClientRoutes = lib.mkOption {
+      type = lib.types.bool;
+      default = config.custom.profiles.server.enable;
+      description = "Ignore NetBird client/exit-node routes pushed by management (default true on server-profile hosts so LAN servers never lose internet to an exit node).";
+    };
+
     # Flip to true after adding `netbird_setup_key` to `secrets/common.yaml`
     # once the self-hosted NetBird server is up and a reusable setup key is created.
     autoLogin = lib.mkOption {
@@ -81,6 +87,11 @@ in
         }
         // lib.optionalAttrs cfg.disableDns {
           NB_DISABLE_DNS = "true";
+        };
+
+        config = {
+          DisableClientRoutes = cfg.disableClientRoutes;
+          DisableDNS = cfg.disableDns;
         };
 
         login = lib.mkIf cfg.autoLogin {
