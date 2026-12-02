@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796242723,
-        "narHash": "sha256-fCJHVpDFTpeiz70fk1J/pBDO9KJfLyiKE0GO/XI3leQ=",
+        "lastModified": 1796245956,
+        "narHash": "sha256-MVRCZag5MciPK3zpqUEAVYXEkVS79ePVkr8Tx3YFZWI=",
         "owner": "itsjaylen",
         "repo": "aiometadata",
-        "rev": "31609dc4cdf7f4f2871f9d65e2a8abe765f64b23",
+        "rev": "f586db0c85fd52e2f9a19c2a9b2cb4b4c67d67d7",
         "type": "github"
       },
       "original": {
