@@ -39,6 +39,7 @@ in
     # Non-secret environment variables (see .env.example)
     settings = {
       LOG_LEVEL = "info";
+      JELLYFIN_API_ENABLED=true;
     };
 
     # Secret environment variables (ADMIN_KEY, API keys, etc.) from SOPS
