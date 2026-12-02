@@ -89,6 +89,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    fmm = {
+      url = "git+http://192.168.50.188:3000/itsjaylen/FactorioModManager.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     elden-ring-convergence = {
       url = "github:ruzbyte/elden-ring-convergence-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -110,6 +115,12 @@
       url = "github:noctalia-dev/community-umbriel-shaders";
       flake = false;
     };
+
+    aiometadata = {
+      url = "github:itsjaylen/aiometadata";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    
   };
 
   outputs =

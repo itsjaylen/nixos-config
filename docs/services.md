@@ -10,8 +10,8 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 
 | Service | File | Ports | Notes |
 |---|---|---|---|
-| 🐘 **PostgreSQL 16** | `postgresql.nix` | `5432` | Shared DB for `gitea`, `immich`, `slopuploader`, `kaneo` (LAN + K3s pod CIDR `10.42.0.0/16`) |
-| ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich |
+| 🐘 **PostgreSQL 16** | `postgresql.nix` | `5432` | Shared DB for `gitea`, `immich`, `slopuploader`, `kaneo`, `aiometadata` (LAN + K3s pod CIDR `10.42.0.0/16`) |
+| ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich (DB 0) and AIOMetadata (DB 1) |
 | 🏛️ **ClickHouse** | `clickhouse.nix` | `8123`, `9000`, `9363` | Columnar DB for Rustlog + Prometheus metrics endpoint (`:9363`) |
 | 🪣 **Garage v2** | `garage.nix` | `3900` (S3), `3901` (RPC) | S3-compatible object storage with declarative `garage-init` key & bucket provisioning |
 | 🛡️ **Restic** | `restic.nix` | — | Daily 02:00 backups to Garage (`pg_dumpall`, Gitea, Immich, OBS, Minecraft, IngestGo, NixOS config) + `restic-garage` Fish alias |
@@ -47,4 +47,5 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 | 🎬 **Headless OBS** | `obs.nix` | `6081`, `4455` | Podman container (`obs-distroav:intel`) with `/dev/dri` hardware acceleration |
 | 📥 **IngestGo** | `ingestgo.nix` | `7070` | Stream ingest controller talking to local MediaMTX & OBS via `LoadCredential` |
 | 💬 **Rustlog** | `rustlog.nix` | `8025` | Twitch IRC logger (built from `pkgs/rustlog`) writing to ClickHouse |
+| 🎬 **AIOMetadata** | `aiometadata.nix` | `3232` | Stremio metadata addon (PostgreSQL via peer auth + shared `redis-main` DB 1 + local LumiereDB on `127.0.0.1:8000` + SOPS `aiometadata/env`) |
 | ⛏️ **Minecraft** | `minecraft/` | `25565–25567`, `8100` | `nix-minecraft` servers (`youer` active; `vanilla`, `modded`, `cobblemon`, `packwiztest` templates preserved) |

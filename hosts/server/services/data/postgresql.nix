@@ -10,6 +10,7 @@
       "immich"
       "slopuploader"
       "kaneo"
+      "aiometadata"
     ];
     ensureUsers = [
       {
@@ -26,6 +27,10 @@
       }
       {
         name = "kaneo";
+        ensureDBOwnership = true;
+      }
+      {
+        name = "aiometadata";
         ensureDBOwnership = true;
       }
     ];

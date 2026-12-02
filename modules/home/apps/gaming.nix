@@ -42,5 +42,6 @@ in
     mangohud
     protonup-qt
     inputs.amethyst-mod-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.fmm.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }

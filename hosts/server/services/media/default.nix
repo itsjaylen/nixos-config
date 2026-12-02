@@ -7,5 +7,6 @@
     ./minecraft
     ./obs.nix
     ./rustlog.nix
+    ./aiometadata.nix
   ];
 }
