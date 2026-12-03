@@ -420,7 +420,7 @@ data:
         - AIOMetadata:
             icon: stremio.png
             href: https://aiometadata.itsjaylen.com
-            description: Stremio metadata addon (LAN: https://aio.arpa)
+            description: "Stremio metadata addon (LAN: https://aio.arpa)"
             siteMonitor: http://192.168.50.188:3232
         - Rustlog & ClickHouse:
             icon: twitch.png
