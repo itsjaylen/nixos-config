@@ -45,7 +45,7 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
 - **Profile**: `server` (headless, `/tmp` on disk, Prometheus `node_exporter` on `:9100`)
 - **Bootloader**: GRUB on `/dev/sda` (`custom.boot.loader = "grub"`)
 - **K3s**: Agent joining `https://192.168.50.188:6443` with label `role=small-services`, memory reservation/eviction guardrails, Flannel on `enp7s0`, plus `kubectl` & `cri-tools`
-- **Extra Ports**: TCP `30080` (SlopUploader NodePort), TCP `30088` (Glance NodePort)
+- **Extra Ports**: TCP `30080` (SlopUploader NodePort), TCP `30088` (Glance NodePort), TCP `30089` (Homepage NodePort)
 
 ### 🧮 `compute` (`hosts/compute/`)
 - **LAN IP**: `192.168.50.232`

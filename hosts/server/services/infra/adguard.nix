@@ -88,6 +88,7 @@ _: {
       };
       user_rules = [
         "||git.arpa^$dnsrewrite=192.168.50.188"
+        "||home.arpa^$dnsrewrite=192.168.50.188"
         "||glance.arpa^$dnsrewrite=192.168.50.188"
         "||netbird.itsjaylen.com^$dnsrewrite=192.168.50.188"
         "||ads.example.com^"

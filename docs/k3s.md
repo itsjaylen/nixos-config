@@ -11,7 +11,7 @@ The homelab runs a 3-node K3s cluster managed declaratively through **Flux CD**,
 | Node | Role | Labels | Key Workloads |
 |---|---|---|---|
 | 🗄️ `server` (`192.168.50.188`) | Control plane (`server`) | — | API server (`:6443`), Traefik, Flux controllers, bare-metal stateful services |
-| ☸️ `k3s-agent` | Worker (`agent`) | `role=small-services` | Lightweight web apps (`slopuploader`, `glance`) |
+| ☸️ `k3s-agent` | Worker (`agent`) | `role=small-services` | Lightweight web apps (`slopuploader`, `homepage`, `glance`) |
 | 🧮 `compute` (`192.168.50.232`) | Worker (`agent`) | `role=small-services` | Preferred node for `cloudflared`, GPU/compute workloads |
 
 ---
@@ -21,6 +21,7 @@ The homelab runs a 3-node K3s cluster managed declaratively through **Flux CD**,
 - **In K3s (`manifests/`)** — Stateless apps, ingress routing, tunnels, dashboards, and cluster-wide monitoring:
   - ☁️ `apps/cloudflared.yaml` — 2-replica Cloudflare Tunnel Daemon
   - 📤 `apps/slopuploader.yaml` — File uploader (scheduled on `role=small-services`, NodePort `30080`)
+  - 🏠 `apps/homepage.yaml` — Central homelab dashboard with live K3s/Prometheus/Minecraft widgets (RBAC + ConfigMap + Deployment on `role=small-services`, NodePort `30089`, Traefik `home.arpa`)
   - 🧭 `apps/glance.yaml` — Stateless homelab dashboard (ConfigMap + Deployment on `role=small-services`, NodePort `30088`, Traefik `glance.arpa`)
   - 🐙 `apps/gitea.yaml` — ExternalName + Traefik `IngressRoute` (`git.arpa` -> `192.168.50.188:3000`)
   - 🐦 `apps/netbird.yaml` — ExternalName + Traefik `IngressRoute` (`netbird.itsjaylen.com` -> `192.168.50.188:8082` h2c/HTTP + `:8083` dashboard, Let's Encrypt TLS)
