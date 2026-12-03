@@ -1,61 +1,117 @@
 {
   config,
+  lib,
   pkgs,
   username,
   ...
 }:
 let
   appSecrets = ../../../../secrets/server/apps.yaml;
-  dbPath = "/var/lib/filebrowser/database.db";
   rootDir = "/srv/files";
-  fbBin = "${config.services.filebrowser.package}/bin/filebrowser";
-
-  syncAdminScript = pkgs.writeShellScript "filebrowser-sync-admin" ''
-    set -euo pipefail
-
-    PASS="$(cat "$CREDENTIALS_DIRECTORY/admin_password")"
-
-    if [ ! -f "${dbPath}" ]; then
-      "${fbBin}" -d "${dbPath}" config init \
-        --address "0.0.0.0" \
-        --port 8085 \
-        --root "${rootDir}"
-    fi
-
-    if ! "${fbBin}" -d "${dbPath}" users update "${username}" --password "$PASS" --perm.admin >/dev/null 2>&1; then
-      "${fbBin}" -d "${dbPath}" users add "${username}" "$PASS" --perm.admin
-    fi
-  '';
+  port = 8085;
+  pkg = pkgs.filebrowser-quantum;
+  isV2 = lib.versionAtLeast pkg.version "2.0.0";
 in
 {
   sops.secrets."filebrowser/admin_password" = {
     sopsFile = appSecrets;
     owner = "root";
     mode = "0400";
-    restartUnits = [ "filebrowser.service" ];
   };
 
-  services.filebrowser = {
-    enable = true;
-    openFirewall = true;
+  sops.templates."filebrowser-quantum-config.yaml" = {
+    owner = "root";
+    mode = "0400";
+    content =
+      if isV2 then
+        ''
+          http:
+            port: ${toString port}
+            listen: "0.0.0.0"
+            baseURL: "/"
 
-    settings = {
-      address = "0.0.0.0";
-      port = 8085;
-      root = rootDir;
-      database = dbPath;
-    };
+          server:
+            database:
+              path: "/var/lib/filebrowser-quantum/filebrowser.sqlite"
+            cacheDir: "/var/cache/filebrowser-quantum"
+            sources:
+              - path: "${rootDir}"
+                name: "Files"
+                config:
+                  defaultEnabled: true
+
+          auth:
+            adminUsername: "${username}"
+            adminPassword: "${config.sops.placeholder."filebrowser/admin_password"}"
+            methods:
+              password:
+                enabled: true
+                signup: false
+        ''
+      else
+        ''
+          server:
+            port: ${toString port}
+            baseURL: "/"
+            database: "/var/lib/filebrowser-quantum/database.db"
+            cacheDir: "/var/cache/filebrowser-quantum"
+            sources:
+              - path: "${rootDir}"
+                name: "Files"
+                config:
+                  defaultEnabled: true
+
+          auth:
+            adminUsername: "${username}"
+            adminPassword: "${config.sops.placeholder."filebrowser/admin_password"}"
+            methods:
+              password:
+                enabled: true
+                signup: false
+        '';
   };
 
-  systemd.services.filebrowser.serviceConfig = {
-    LoadCredential = [
-      "admin_password:${config.sops.secrets."filebrowser/admin_password".path}"
+  users.users.filebrowser = {
+    isSystemUser = true;
+    group = "filebrowser";
+    extraGroups = [ "users" ];
+  };
+  users.groups.filebrowser = { };
+
+  systemd.services.filebrowser = {
+    description = "FileBrowser Quantum Web File Manager";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+
+    path = [ pkgs.ffmpeg ];
+
+    restartTriggers = [
+      config.sops.templates."filebrowser-quantum-config.yaml".path
     ];
-    ExecStartPre = [ "${syncAdminScript}" ];
-    ReadWritePaths = [ rootDir ];
+
+    serviceConfig = {
+      Type = "simple";
+      User = "filebrowser";
+      Group = "filebrowser";
+      ExecStart = "${lib.getExe pkg} -c \${CREDENTIALS_DIRECTORY}/config.yaml";
+      StateDirectory = "filebrowser-quantum";
+      CacheDirectory = "filebrowser-quantum";
+      LoadCredential = "config.yaml:${config.sops.templates."filebrowser-quantum-config.yaml".path}";
+      Restart = "always";
+      RestartSec = "5s";
+
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ReadWritePaths = [ rootDir ];
+    };
   };
 
   systemd.tmpfiles.rules = [
     "d ${rootDir} 0775 filebrowser users -"
   ];
+
+  networking.firewall.allowedTCPPorts = [ port ];
 }

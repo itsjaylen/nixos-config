@@ -14,7 +14,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 | ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich (DB 0) and AIOMetadata (DB 1) |
 | 🏛️ **ClickHouse** | `clickhouse.nix` | `8123`, `9000`, `9363` | Columnar DB for Rustlog + Prometheus metrics endpoint (`:9363`) |
 | 🪣 **Garage v2** | `garage.nix` | `3900` (S3), `3901` (RPC) | S3-compatible object storage with declarative `garage-init` key & bucket provisioning |
-| 📁 **FileBrowser** | `filebrowser.nix` | `8085` | Web file manager serving `/srv/files` (SOPS `filebrowser/admin_password` via `LoadCredential`, proxied by Traefik at `https://files.arpa`) |
+| 📁 **FileBrowser Quantum** | `filebrowser.nix` | `8085` | Modern web file manager (`pkgs.filebrowser-quantum`) serving `/srv/files` (SOPS `filebrowser/admin_password` via `LoadCredential`, proxied by Traefik at `https://files.arpa`) |
 | 🛡️ **Restic** | `restic.nix` | — | Daily 02:00 backups to Garage (`pg_dumpall`, Gitea, Immich, OBS, Minecraft, IngestGo, NixOS config) + `restic-garage` Fish alias |
 
 ---
