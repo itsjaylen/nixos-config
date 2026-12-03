@@ -57,5 +57,74 @@ _:
           ssh -t $host tmux -S "$target" attach
       end
     '';
+
+    fwd = ''
+      argparse 'h/host=' 'c/cancel' 'x/exit' 'o/open' -- $argv
+      or return 1
+
+      set -l host "jaylen@192.168.50.188"
+      if set -q _flag_host
+          set host $_flag_host
+      end
+
+      if set -q _flag_exit
+          ssh -O exit $host
+          return $status
+      end
+
+      set -l spec $argv[1]
+      set -l local_port ""
+      set -l remote_port ""
+
+      if test -z "$spec"
+          if set -q _flag_cancel
+              echo "Usage: fwd -c <port|local:remote> [-h host]"
+              return 1
+          end
+
+          set -l lines (ssh $host ss -tlnpH 2>/dev/null | awk '{ addr=$4; n=split(addr, a, ":"); port=a[n]; proc=""; if (match($6, /"[^"]+"/)) proc=substr($6, RSTART+1, RLENGTH-2); if (port ~ /^[0-9]+$/ && !seen[port]++) printf "%-6s %-24s %s\n", port, addr, proc }' | sort -n)
+          if test (count $lines) -eq 0
+              echo "No listening TCP ports found on $host"
+              return 1
+          end
+
+          set -l pick (printf "%s\n" $lines | fzf --prompt="forward ($host)> " --height=45% --reverse --header="PORT   ADDRESS                  PROCESS")
+          if test -z "$pick"
+              return 0
+          end
+          set spec (string split -n ' ' -- $pick)[1]
+      end
+
+      if string match -q '*:*' -- "$spec"
+          set -l parts (string split ':' -- "$spec")
+          set local_port $parts[1]
+          set remote_port $parts[2]
+      else
+          set local_port $spec
+          set remote_port $spec
+      end
+
+      if set -q _flag_cancel
+          ssh -O cancel -L "127.0.0.1:$local_port:127.0.0.1:$remote_port" $host
+          and echo "Closed forward 127.0.0.1:$local_port -> $host:$remote_port"
+          return $status
+      end
+
+      if not ssh -O check $host 2>/dev/null
+          ssh -fMN $host
+          or return 1
+      end
+
+      ssh -O forward -L "127.0.0.1:$local_port:127.0.0.1:$remote_port" $host
+      or return 1
+
+      echo "Forwarding http://127.0.0.1:$local_port -> $host:127.0.0.1:$remote_port"
+      echo "Close with: fwd -c $local_port:$remote_port -h $host  (or fwd -x -h $host)"
+
+      if set -q _flag_open; and type -q xdg-open
+          xdg-open "http://127.0.0.1:$local_port" >/dev/null 2>&1 &
+          disown
+      end
+    '';
   };
 }
