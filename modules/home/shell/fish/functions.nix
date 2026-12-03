@@ -20,6 +20,29 @@ _:
       rm -f -- "$tmp"
     '';
 
+    ssh = {
+      wraps = "ssh";
+      description = "Use kitten ssh for interactive Kitty sessions so F1 shares the connection";
+      body = ''
+        if test -n "$KITTY_WINDOW_ID"; and type -q kitten; and isatty stdin; and isatty stdout
+            set -l use_kitten 1
+            for arg in $argv
+                if string match -qr '^-[A-Za-z]*[ONfGWVTs]' -- "$arg"
+                    set use_kitten 0
+                    break
+                end
+            end
+
+            if test $use_kitten -eq 1
+                kitten ssh $argv
+                return $status
+            end
+        end
+
+        command ssh $argv
+      '';
+    };
+
     sock = ''
       set -l target $argv[1]
       set -l host $argv[2]
@@ -28,7 +51,7 @@ _:
       end
 
       if test -z "$target"
-          set -l sockets (ssh $host 'find /run/minecraft -maxdepth 1 -type s -name "*.sock" 2>/dev/null | sort')
+          set -l sockets (command ssh $host 'find /run/minecraft -maxdepth 1 -type s -name "*.sock" 2>/dev/null | sort')
           if test (count $sockets) -eq 0
               echo "No active sockets found in /run/minecraft on $host"
               return 1
@@ -54,7 +77,7 @@ _:
       if type -q kitten; and test -n "$KITTY_WINDOW_ID"
           kitten ssh -t $host tmux -S "$target" attach
       else
-          ssh -t $host tmux -S "$target" attach
+          command ssh -t $host tmux -S "$target" attach
       end
     '';
 
@@ -68,7 +91,7 @@ _:
       end
 
       if set -q _flag_exit
-          ssh -O exit $host
+          command ssh -O exit $host
           return $status
       end
 
@@ -82,7 +105,7 @@ _:
               return 1
           end
 
-          set -l lines (ssh $host ss -tlnpH 2>/dev/null | awk '{ addr=$4; n=split(addr, a, ":"); port=a[n]; proc=""; if (match($6, /"[^"]+"/)) proc=substr($6, RSTART+1, RLENGTH-2); if (port ~ /^[0-9]+$/ && !seen[port]++) printf "%-6s %-24s %s\n", port, addr, proc }' | sort -n)
+          set -l lines (command ssh $host ss -tlnpH 2>/dev/null | awk '{ addr=$4; n=split(addr, a, ":"); port=a[n]; proc=""; if (match($6, /"[^"]+"/)) proc=substr($6, RSTART+1, RLENGTH-2); if (port ~ /^[0-9]+$/ && !seen[port]++) printf "%-6s %-24s %s\n", port, addr, proc }' | sort -n)
           if test (count $lines) -eq 0
               echo "No listening TCP ports found on $host"
               return 1
@@ -105,17 +128,17 @@ _:
       end
 
       if set -q _flag_cancel
-          ssh -O cancel -L "127.0.0.1:$local_port:127.0.0.1:$remote_port" $host
+          command ssh -O cancel -L "127.0.0.1:$local_port:127.0.0.1:$remote_port" $host
           and echo "Closed forward 127.0.0.1:$local_port -> $host:$remote_port"
           return $status
       end
 
-      if not ssh -O check $host 2>/dev/null
-          ssh -fMN $host
+      if not command ssh -O check $host 2>/dev/null
+          command ssh -fMN $host
           or return 1
       end
 
-      ssh -O forward -L "127.0.0.1:$local_port:127.0.0.1:$remote_port" $host
+      command ssh -O forward -L "127.0.0.1:$local_port:127.0.0.1:$remote_port" $host
       or return 1
 
       echo "Forwarding http://127.0.0.1:$local_port -> $host:127.0.0.1:$remote_port"
