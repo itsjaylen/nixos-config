@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796263961,
-        "narHash": "sha256-HT34g7b7/XVpHMbnhJh9LDfqV46Yl7ta58UNqxFQ8cs=",
+        "lastModified": 1796323239,
+        "narHash": "sha256-wax+KcZSFZNyvDt1EO3q2mzxCZzysY6pLJnecfAkQpE=",
         "owner": "itsjaylen",
         "repo": "aiometadata",
-        "rev": "d7e7c5170b726b9bccde6e348d65c4be10cc37ef",
+        "rev": "87cb11c6aea2d6c081065b0401c0e7fe1f3ca513",
         "type": "github"
       },
       "original": {
@@ -299,11 +299,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796085030,
-        "narHash": "sha256-rkD9Zvk7zZU//CpT2rOdU18v0cHK9SCFZXUTrN6N22g=",
+        "lastModified": 1796324957,
+        "narHash": "sha256-DrvyrgpfagpZ9cFN0Rb9OGYuxcVf7sTdclCE6FW+NQg=",
         "ref": "refs/heads/main",
-        "rev": "a82cd4e6ed78c9e1fba89442f5f72e21b0da0333",
-        "revCount": 6,
+        "rev": "a15f818944779347784ce48dd29a9755d317c89b",
+        "revCount": 11,
         "type": "git",
         "url": "http://192.168.50.188:3000/itsjaylen/FactorioModManager.git"
       },
@@ -390,11 +390,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230872,
-        "narHash": "sha256-9a7gXi6n3D0sDrTLAxe7nPuGnORAJLEUD5RdYAnQaIs=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "143473a3f5ea6e53c3b3160ea2fa1bf0d57c2440",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "type": "github"
       },
       "original": {
@@ -642,11 +642,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796245145,
-        "narHash": "sha256-JKyLKgScaNBhqm4zhgBt7ckrR0N3tgxkt+H+HVq0gEw=",
+        "lastModified": 1796295731,
+        "narHash": "sha256-OEdNEl/kVqgCHukO7X9Z85rxMQHhWbiTuV8MybxsOks=",
         "owner": "fufexan",
         "repo": "nix-gaming",
-        "rev": "6f78fb484077766c6d3eb1d4cffe0ab731a7c26c",
+        "rev": "ff2d842f07af7859b341c60a02747639c5b499f4",
         "type": "github"
       },
       "original": {
@@ -1025,11 +1025,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795471345,
-        "narHash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY=",
+        "lastModified": 1796303628,
+        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
+        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
         "type": "github"
       },
       "original": {
@@ -1210,11 +1210,11 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1796263152,
-        "narHash": "sha256-762jx+0QLnrC2m2J04jAPr5leX8mTdKwZtY+DT/iFXU=",
+        "lastModified": 1796324141,
+        "narHash": "sha256-pfsbiG2zuE5+XfW7G2LjYzwqoK03w2SpKgp7fBDmCyk=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "0b9f0321df9e9af9c39e1f37e1253004deb69085",
+        "rev": "43e050a254aa1109b623216810ea3b0e12e8c299",
         "type": "github"
       },
       "original": {
