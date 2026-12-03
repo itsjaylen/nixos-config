@@ -2,6 +2,7 @@
 {
   imports = [
     ./clickhouse.nix
+    ./filebrowser.nix
     ./garage.nix
     ./postgresql.nix
     ./redis.nix

@@ -14,6 +14,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 | ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich (DB 0) and AIOMetadata (DB 1) |
 | 🏛️ **ClickHouse** | `clickhouse.nix` | `8123`, `9000`, `9363` | Columnar DB for Rustlog + Prometheus metrics endpoint (`:9363`) |
 | 🪣 **Garage v2** | `garage.nix` | `3900` (S3), `3901` (RPC) | S3-compatible object storage with declarative `garage-init` key & bucket provisioning |
+| 📁 **FileBrowser** | `filebrowser.nix` | `8085` | Web file manager serving `/srv/files` (SOPS `filebrowser/admin_password` via `LoadCredential`, proxied by Traefik at `https://files.arpa`) |
 | 🛡️ **Restic** | `restic.nix` | — | Daily 02:00 backups to Garage (`pg_dumpall`, Gitea, Immich, OBS, Minecraft, IngestGo, NixOS config) + `restic-garage` Fish alias |
 
 ---
@@ -22,7 +23,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 
 | Service | File | Ports | Notes |
 |---|---|---|---|
-| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + rewrites (`git.arpa`, `home.arpa`, `glance.arpa`, `netbird.itsjaylen.com` -> `192.168.50.188`) |
+| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`home`, `git`, `files`, `adguard`, `grafana`, `prometheus`, `immich`, `obs`, `ingest`, `rustlog`, `s3`, `mc`, `aio`, plus `netbird.itsjaylen.com` -> `192.168.50.188`) |
 | 🐙 **Gitea + Actions Runner** | `gitea.nix` | `3000`, `2222` | Self-hosted Git forge (also the upstream GitRepository for Flux) + host runner |
 | 🐦 **NetBird Server + Dashboard** | `netbird.nix` | `8082`, `8083` (TCP); `3478` (UDP STUN) | Self-hosted combined NetBird control plane + embedded IdP + web UI (`https://netbird.itsjaylen.com`, proxied by K3s Traefik) |
 

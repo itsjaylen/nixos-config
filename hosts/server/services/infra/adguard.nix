@@ -87,9 +87,19 @@ _: {
         ];
       };
       user_rules = [
-        "||git.arpa^$dnsrewrite=192.168.50.188"
         "||home.arpa^$dnsrewrite=192.168.50.188"
-        "||glance.arpa^$dnsrewrite=192.168.50.188"
+        "||git.arpa^$dnsrewrite=192.168.50.188"
+        "||files.arpa^$dnsrewrite=192.168.50.188"
+        "||adguard.arpa^$dnsrewrite=192.168.50.188"
+        "||grafana.arpa^$dnsrewrite=192.168.50.188"
+        "||prometheus.arpa^$dnsrewrite=192.168.50.188"
+        "||immich.arpa^$dnsrewrite=192.168.50.188"
+        "||obs.arpa^$dnsrewrite=192.168.50.188"
+        "||ingest.arpa^$dnsrewrite=192.168.50.188"
+        "||rustlog.arpa^$dnsrewrite=192.168.50.188"
+        "||s3.arpa^$dnsrewrite=192.168.50.188"
+        "||mc.arpa^$dnsrewrite=192.168.50.188"
+        "||aio.arpa^$dnsrewrite=192.168.50.188"
         "||netbird.itsjaylen.com^$dnsrewrite=192.168.50.188"
         "||ads.example.com^"
         "||trackers.example.org^"

@@ -30,7 +30,6 @@
 
   networking.firewall.allowedTCPPorts = [
     30080 # slopuploader NodePort
-    30088 # glance NodePort
     30089 # homepage NodePort
   ];
 }

@@ -17,7 +17,7 @@ Encryption rules are defined in [`.sops.yaml`](../.sops.yaml):
 | `secrets/k3s.yaml` | Admin + `server`, `k3s-agent`, `compute` | `k3s/node-token` | `modules/nixos/services/k3s.nix` |
 | `secrets/server/infra.yaml` | Admin + `server` | `cloudflare-env`, `garage_rpc_secret`, `garage_s3_access_key`, `garage_s3_secret_key`, `restic_password`, `gitea_runner_token`, `netbird_auth_secret`, `netbird_store_encryption_key`, `netbird_session_cookie_key` | `garage.nix`, `restic.nix`, `gitea.nix`, `netbird.nix` |
 | `secrets/server/monitoring.yaml` | Admin + `server` | `grafana_admin_password`, `grafana_secret_key`, `postgres_exporter_env` | `grafana.nix`, `prometheus.nix` |
-| `secrets/server/apps.yaml` | Admin + `server` | `slopuploader/*`, `rustlog/config`, `clickhouse_user_password_sha256`, `ingestgo/*`, `aiometadata/env` | `clickhouse.nix`, `ingestgo.nix`, `rustlog.nix`, `aiometadata.nix`, `scripts/deploy-slopuploader.sh` |
+| `secrets/server/apps.yaml` | Admin + `server` | `slopuploader/*`, `rustlog/config`, `clickhouse_user_password_sha256`, `ingestgo/*`, `aiometadata/env`, `filebrowser/admin_password` | `clickhouse.nix`, `filebrowser.nix`, `ingestgo.nix`, `rustlog.nix`, `aiometadata.nix`, `scripts/deploy-slopuploader.sh` |
 
 ---
 

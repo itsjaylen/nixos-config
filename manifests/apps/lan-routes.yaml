@@ -1,0 +1,321 @@
+# Traefik IngressRoutes for bare-metal services on `server` (192.168.50.188).
+# Each route listens on both HTTP (`web`) and self-signed HTTPS (`websecure`, `tls: {}`).
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filebrowser-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 8085
+      targetPort: 8085
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: filebrowser
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`files.arpa`)
+      kind: Rule
+      services:
+        - name: filebrowser-external
+          port: 8085
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adguard-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 3005
+      targetPort: 3005
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: adguard
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`adguard.arpa`)
+      kind: Rule
+      services:
+        - name: adguard-external
+          port: 3005
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 3001
+      targetPort: 3001
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: grafana
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`grafana.arpa`)
+      kind: Rule
+      services:
+        - name: grafana-external
+          port: 3001
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 30090
+      targetPort: 30090
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prometheus
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`prometheus.arpa`)
+      kind: Rule
+      services:
+        - name: prometheus-external
+          port: 30090
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 2283
+      targetPort: 2283
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: immich
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`immich.arpa`)
+      kind: Rule
+      services:
+        - name: immich-external
+          port: 2283
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: obs-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 6081
+      targetPort: 6081
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: obs
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`obs.arpa`)
+      kind: Rule
+      services:
+        - name: obs-external
+          port: 6081
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestgo-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 7070
+      targetPort: 7070
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ingestgo
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`ingest.arpa`)
+      kind: Rule
+      services:
+        - name: ingestgo-external
+          port: 7070
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rustlog-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 8025
+      targetPort: 8025
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rustlog
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`rustlog.arpa`)
+      kind: Rule
+      services:
+        - name: rustlog-external
+          port: 8025
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: garage-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 3900
+      targetPort: 3900
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: garage
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`s3.arpa`)
+      kind: Rule
+      services:
+        - name: garage-external
+          port: 3900
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minecraft-web-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 8100
+      targetPort: 8100
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: minecraft-web
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`mc.arpa`)
+      kind: Rule
+      services:
+        - name: minecraft-web-external
+          port: 8100
+  tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aiometadata-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 3232
+      targetPort: 3232
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: aiometadata
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`aio.arpa`)
+      kind: Rule
+      services:
+        - name: aiometadata-external
+          port: 3232
+  tls: {}

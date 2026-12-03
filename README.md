@@ -19,7 +19,7 @@ Jump into the deep-dive guides under [`docs/`](./docs/):
 | 🧩 [**Architecture & Modules**](./docs/architecture.md) | `modules/nixos/` (`custom.*` options & profiles), `modules/home/` domains, custom `pkgs/` |
 | 🖥️ [**Hosts**](./docs/hosts.md) | All 5 hosts (`desktop`, `laptop`, `server`, `k3s-agent`, `compute`), kernels, bootloaders, adding hosts |
 | ⚙️ [**Server Services**](./docs/services.md) | Bare-metal services (`data/`, `infra/`, `monitoring/`, `media/`, `minecraft/`) & ports |
-| ☸️ [**K3s & Flux GitOps**](./docs/k3s.md) | Cluster topology, `cloudflared`, `slopuploader`, `glance`, unified Prometheus monitoring |
+| ☸️ [**K3s & Flux GitOps**](./docs/k3s.md) | Cluster topology, `cloudflared`, `slopuploader`, `homepage`, LAN `.arpa` Traefik routes, unified Prometheus monitoring |
 | 🔐 [**Secrets (SOPS)**](./docs/secrets.md) | Least-privilege split secret layout, `.sops.yaml` key groups, editing & rotating keys |
 
 ---
