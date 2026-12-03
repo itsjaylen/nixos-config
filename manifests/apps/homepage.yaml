@@ -65,31 +65,123 @@ data:
     mode: cluster
   docker.yaml: ""
   proxmox.yaml: ""
-  custom.css: ""
   custom.js: ""
+  custom.css: |
+    /* Frosted glassmorphism & glossy depth inspired by the Homepage demo */
+    body {
+      background-attachment: fixed !important;
+    }
+
+    /* Frosted glass service cards & bookmarks */
+    .service-card,
+    .bookmark {
+      background: rgba(15, 23, 42, 0.46) !important;
+      backdrop-filter: blur(16px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      border-radius: 0.85rem !important;
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      transition:
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background-color 180ms ease !important;
+    }
+
+    .service-card:hover,
+    .bookmark:hover {
+      background: rgba(30, 41, 59, 0.62) !important;
+      border-color: rgba(56, 189, 248, 0.42) !important;
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.48),
+        0 0 22px rgba(56, 189, 248, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+
+    /* Recessed dark-glass metric pills inside service cards */
+    .service-block {
+      background: rgba(2, 6, 23, 0.38) !important;
+      border: 1px solid rgba(255, 255, 255, 0.06) !important;
+      border-radius: 0.55rem !important;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+    }
+
+    /* Top bar info widgets & search bar */
+    #information-widgets .information-widget-resource,
+    #information-widgets .information-widget-openmeteo,
+    #information-widgets .information-widget-datetime,
+    #information-widgets .information-widget-search form {
+      background: rgba(15, 23, 42, 0.5) !important;
+      backdrop-filter: blur(16px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      border-radius: 0.75rem !important;
+      box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+
+    /* Crisp section headers */
+    .service-group-name,
+    .bookmark-group-name {
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      color: rgba(226, 232, 240, 0.9) !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Tab buttons (if tabs are enabled) */
+    #tabs button {
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 0.65rem;
+      transition: all 160ms ease;
+    }
   settings.yaml: |
     title: SlopOS Homelab
     theme: dark
     color: slate
-    headerStyle: boxedWidgets
+    background:
+      image: https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=2560&q=80
+      opacity: 60
+    cardBlur: md
+    headerStyle: clean
     statusStyle: dot
+    useEqualHeights: true
     hideVersion: true
+    disableCollapse: true
     quicklaunch:
       searchDescriptions: true
       hideInternetSearch: false
       showSearchSuggestions: true
       hideVisitURL: false
     layout:
+      Cluster Nodes:
+        style: row
+        columns: 3
+        icon: mdi-server-network
       Core Infrastructure:
         style: row
         columns: 3
+        icon: mdi-shield-crown
       Media & Streaming:
         style: row
         columns: 3
+        icon: mdi-play-circle
       Monitoring & Gaming:
         style: row
         columns: 3
+        icon: mdi-chart-areaspline
   widgets.yaml: |
+    - greeting:
+        text_size: 2xl
+        text: SlopOS Homelab
     - search:
         provider: duckduckgo
         focus: false
@@ -120,16 +212,149 @@ data:
           timeStyle: short
           hour12: true
   services.yaml: |
+    - Cluster Nodes:
+        - server (Control Plane):
+            icon: nixos.png
+            href: http://192.168.50.188:3001
+            description: 192.168.50.188 · K3s Server & Stateful Hub
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 10000
+              metrics:
+                - label: CPU
+                  query: 100 - (avg(rate(node_cpu_seconds_total{instance="server",mode="idle"}[5m])) * 100)
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 1
+                - label: RAM
+                  query: (1 - (node_memory_MemAvailable_bytes{instance="server"} / node_memory_MemTotal_bytes{instance="server"})) * 100
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 1
+                - label: Disk
+                  query: max((1 - (node_filesystem_avail_bytes{instance="server",mountpoint="/"} / node_filesystem_size_bytes{instance="server",mountpoint="/"})) * 100)
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 0
+                - label: Uptime
+                  query: time() - node_boot_time_seconds{instance="server"}
+                  format:
+                    type: duration
+        - k3s-agent (Worker):
+            icon: kubernetes.png
+            href: http://192.168.50.188:3001
+            description: K3s Small Services Worker
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 10000
+              metrics:
+                - label: CPU
+                  query: 100 - (avg(rate(node_cpu_seconds_total{instance="k3s-agent",mode="idle"}[5m])) * 100)
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 1
+                - label: RAM
+                  query: (1 - (node_memory_MemAvailable_bytes{instance="k3s-agent"} / node_memory_MemTotal_bytes{instance="k3s-agent"})) * 100
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 1
+                - label: Disk
+                  query: max((1 - (node_filesystem_avail_bytes{instance="k3s-agent",mountpoint="/"} / node_filesystem_size_bytes{instance="k3s-agent",mountpoint="/"})) * 100)
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 0
+                - label: Uptime
+                  query: time() - node_boot_time_seconds{instance="k3s-agent"}
+                  format:
+                    type: duration
+        - compute (GPU Worker):
+            icon: nvidia.png
+            href: http://192.168.50.188:3001
+            description: 192.168.50.232 · GTX 1660 Super + CUDA
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 10000
+              metrics:
+                - label: CPU
+                  query: 100 - (avg(rate(node_cpu_seconds_total{instance="compute",mode="idle"}[5m])) * 100)
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 1
+                - label: RAM
+                  query: (1 - (node_memory_MemAvailable_bytes{instance="compute"} / node_memory_MemTotal_bytes{instance="compute"})) * 100
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 1
+                - label: Disk
+                  query: max((1 - (node_filesystem_avail_bytes{instance="compute",mountpoint="/"} / node_filesystem_size_bytes{instance="compute",mountpoint="/"})) * 100)
+                  format:
+                    type: number
+                    suffix: "%"
+                    maximumFractionDigits: 0
+                - label: Uptime
+                  query: time() - node_boot_time_seconds{instance="compute"}
+                  format:
+                    type: duration
+
     - Core Infrastructure:
         - Gitea:
             icon: gitea.png
             href: http://git.arpa
             description: Git forge & Actions runner
             siteMonitor: http://192.168.50.188:3000
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 30000
+              metrics:
+                - label: Repos
+                  query: gitea_repositories
+                  format:
+                    type: number
+                - label: Open Issues
+                  query: gitea_issues_open
+                  format:
+                    type: number
+                - label: Users
+                  query: gitea_users
+                  format:
+                    type: number
+        - PostgreSQL 16:
+            icon: postgres.png
+            href: http://192.168.50.188:3001
+            description: Shared DB (Gitea, Immich, SlopUploader, Kaneo)
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 15000
+              metrics:
+                - label: Connections
+                  query: sum(pg_stat_database_numbackends)
+                  format:
+                    type: number
+                - label: Databases
+                  query: count(pg_database_size_bytes)
+                  format:
+                    type: number
+                - label: Total Size
+                  query: sum(pg_database_size_bytes)
+                  format:
+                    type: bytes
         - AdGuard Home:
             icon: adguard-home.png
             href: http://192.168.50.188:3005
-            description: LAN DNS & ad blocking
+            description: LAN DNS & ad blocking (:3005)
             siteMonitor: http://192.168.50.188:3005
             # Optional live stats widget (add credentials via K8s Secret + HOMEPAGE_VAR_* env):
             # widget:
@@ -150,13 +375,13 @@ data:
         - Garage S3:
             icon: mdi-bucket
             href: http://192.168.50.188:3900
-            description: S3 object storage (:3900)
+            description: S3 object storage & Restic target (:3900)
 
     - Media & Streaming:
         - Immich:
             icon: immich.png
             href: http://192.168.50.188:2283
-            description: Photo & video backup
+            description: Photo & video backup (:2283)
             siteMonitor: http://192.168.50.188:2283/api/server/ping
             # Optional live stats widget (add API key via K8s Secret + HOMEPAGE_VAR_IMMICH_KEY):
             # widget:
@@ -167,34 +392,68 @@ data:
         - Headless OBS:
             icon: obs-studio.png
             href: http://192.168.50.188:6081
-            description: Remote OBS Web UI (noVNC)
+            description: Remote OBS Web UI (noVNC :6081)
             siteMonitor: http://192.168.50.188:6081
         - IngestGo:
             icon: mdi-broadcast
             href: http://192.168.50.188:7070
-            description: MediaMTX & OBS stream controller
+            description: MediaMTX & OBS stream controller (:7070)
             siteMonitor: http://192.168.50.188:7070
         - AIOMetadata:
             icon: stremio.png
             href: https://aiometadata.itsjaylen.com
             description: Stremio metadata addon (:3232)
             siteMonitor: http://192.168.50.188:3232
-        - Rustlog:
+        - Rustlog & ClickHouse:
             icon: twitch.png
             href: http://192.168.50.188:8025
-            description: Twitch IRC logger (ClickHouse)
+            description: Twitch IRC logger & columnar store (:8025)
             siteMonitor: http://192.168.50.188:8025
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 15000
+              metrics:
+                - label: CH RAM
+                  query: ClickHouseMetrics_MemoryTracking
+                  format:
+                    type: bytes
+                - label: Queries
+                  query: ClickHouseMetrics_Query
+                  format:
+                    type: number
+                - label: Connections
+                  query: ClickHouseMetrics_TCPConnection
+                  format:
+                    type: number
 
     - Monitoring & Gaming:
         - Grafana:
             icon: grafana.png
             href: http://192.168.50.188:3001
-            description: Dashboards & Loki logs
+            description: Dashboards & Loki logs (:3001)
             siteMonitor: http://192.168.50.188:3001/api/health
+            widget:
+              type: prometheusmetric
+              url: http://192.168.50.188:30090
+              refreshInterval: 15000
+              metrics:
+                - label: Running Pods
+                  query: count(kube_pod_status_phase{phase="Running"} == 1)
+                  format:
+                    type: number
+                - label: Exporters Up
+                  query: count(up == 1)
+                  format:
+                    type: number
+                - label: Exporters Down
+                  query: count(up == 0) or vector(0)
+                  format:
+                    type: number
         - Prometheus:
             icon: prometheus.png
             href: http://192.168.50.188:30090
-            description: K3s & bare-metal metrics
+            description: K3s & bare-metal metrics (:30090)
             siteMonitor: http://192.168.50.188:30090/-/healthy
             widget:
               type: prometheus
