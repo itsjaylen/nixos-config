@@ -40,6 +40,7 @@ in
     settings = {
       LOG_LEVEL = "info";
       JELLYFIN_API_ENABLED=true;
+      META_COLD_STORE_ENABLED=true;
     };
 
     # Secret environment variables (ADMIN_KEY, API keys, etc.) from SOPS
