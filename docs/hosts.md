@@ -47,6 +47,7 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
 - **Bootloader**: GRUB on `/dev/sda` (`custom.boot.loader = "grub"`)
 - **K3s**: Agent joining `https://192.168.50.188:6443` with label `role=small-services`, memory reservation/eviction guardrails, Flannel on `enp7s0`, plus `kubectl` & `cri-tools`
 - **Extra Ports**: TCP `30080` (SlopUploader NodePort), TCP `30089` (Homepage NodePort)
+- **HDD Tuning**: Disables synchronous `auto-optimise-store` to avoid random-IOPS stalls on its spinning HDD, running `nix.optimise` weekly in the background instead (alongside `nh.clean` GC)
 
 ### 🧮 `compute` (`hosts/compute/`)
 - **LAN IP**: `192.168.50.232`

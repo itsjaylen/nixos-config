@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -25,6 +25,16 @@
         "--kubelet-arg=eviction-hard=memory.available<256Mi"
         "--flannel-iface=enp7s0"
       ];
+    };
+  };
+
+  # Spinning 2.5" HDD: disable synchronous hardlink dedup on every store write
+  # to avoid severe random-IOPS stalls; deduplicate weekly in the background instead.
+  nix = {
+    settings.auto-optimise-store = lib.mkForce false;
+    optimise = {
+      automatic = true;
+      dates = [ "weekly" ];
     };
   };
 
