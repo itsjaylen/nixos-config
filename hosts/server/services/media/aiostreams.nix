@@ -14,6 +14,7 @@ in
 
   services.aiostreams = {
     enable = true;
+    REGEX_FILTER_ACCESS = "all";
     baseUrl = "https://aiostreams.itsjaylen.com";
     port = 3233;
     openFirewall = true;

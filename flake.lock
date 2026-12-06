@@ -28,11 +28,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796596710,
-        "narHash": "sha256-SaHzBnbkdCiijWOWi1DHSQtAwbxdcgH6H6GvkVctr6g=",
+        "lastModified": 1796601105,
+        "narHash": "sha256-nf9Fc5JIWF/sYsvr9ZgGgV3KfRqwziC/b++l6yClFG8=",
         "owner": "itsjaylen",
         "repo": "AIOStreams",
-        "rev": "2e7cf0742e3307363f4143f0d1401632346e599c",
+        "rev": "01f29616cdbeac352d93c42d5b2df2179c2b7f88",
         "type": "github"
       },
       "original": {
