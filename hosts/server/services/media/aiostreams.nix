@@ -14,7 +14,6 @@ in
 
   services.aiostreams = {
     enable = true;
-    REGEX_FILTER_ACCESS = "all";
     baseUrl = "https://aiostreams.itsjaylen.com";
     port = 3233;
     openFirewall = true;
@@ -40,6 +39,7 @@ in
     settings = {
       LOG_LEVEL = "info";
       SETTINGS_REFRESH_INTERVAL = 0;
+      REGEX_FILTER_ACCESS = "all";
     };
 
     # Secret bootstrap variables (SECRET_KEY, optional AIOSTREAMS_AUTH) from SOPS
