@@ -26,6 +26,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 | 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`home`, `git`, `files`, `adguard`, `grafana`, `prometheus`, `immich`, `obs`, `ingest`, `rustlog`, `s3`, `mc`, `aio`, plus `netbird.itsjaylen.com` -> `192.168.50.188`) |
 | 🐙 **Gitea + Actions Runner** | `gitea.nix` | `3000`, `2222` | Self-hosted Git forge (also the upstream GitRepository for Flux) + host runner |
 | 🐦 **NetBird Server + Dashboard** | `netbird.nix` | `8082`, `8083` (TCP); `3478` (UDP STUN) | Self-hosted combined NetBird control plane + embedded IdP + web UI (`https://netbird.itsjaylen.com`, proxied by K3s Traefik) |
+| ⚡ **Nix Cache (`ncps`) & Remote Builder** | `modules/nixos/services/nix-cache.nix` | `8501` (TCP), `22` (SSH) | Tier-2 pull-through Nix binary cache (`/var/lib/ncps`, 50G LRU cap, `/metrics`) & fallback `nix-builder` behind `compute` |
 
 ---
 

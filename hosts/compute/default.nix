@@ -23,8 +23,16 @@
       };
 
       nixCache = {
-        server.enable = true;
-        builder.server.enable = true;
+        server = {
+          enable = true;
+          # Chain cold misses through server's ncps so both caches stay warm;
+          # if server is unreachable, ncps falls back to internet upstreams.
+          extraUpstreamUrls = [ "http://192.168.50.188:8501" ];
+        };
+        builder = {
+          server.enable = true;
+          client.enable = false;
+        };
       };
     };
   };

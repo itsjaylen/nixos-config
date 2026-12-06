@@ -1,5 +1,6 @@
 {
   config,
+  host,
   lib,
   pkgs,
   ...
@@ -11,10 +12,19 @@ let
   builderServerCfg = cfg.builder.server;
   builderClientCfg = cfg.builder.client;
 
-  # When this host is itself the cache server, query localhost so its own
-  # downloads and remote-build dependency fetches also warm ncps.
-  effectiveClientUrl =
-    if serverCfg.enable then "http://127.0.0.1:${toString serverCfg.port}" else clientCfg.url;
+  # Resolve each cache tier URL: when a tier runs on this host, talk to
+  # 127.0.0.1 so local downloads and remote-build fetches warm the local ncps.
+  resolvedCacheSubstituters = map (
+    tier:
+    let
+      targetHost = if tier.name == host && serverCfg.enable then "127.0.0.1" else tier.hostName;
+    in
+    "http://${targetHost}:${toString tier.port}?priority=${toString tier.priority}"
+  ) clientCfg.caches;
+
+  # Never register this host as its own remote builder.
+  effectiveBuildMachines = lib.filter (m: m.name != host) builderClientCfg.machines;
+  enableBuilderClient = builderClientCfg.enable && effectiveBuildMachines != [ ];
 in
 {
   options.custom.services.nixCache = {
@@ -29,7 +39,7 @@ in
 
       hostName = lib.mkOption {
         type = lib.types.str;
-        default = "compute";
+        default = host;
         description = "Hostname advertised by ncps.";
       };
 
@@ -49,6 +59,12 @@ in
         type = lib.types.str;
         default = "0 2 * * *";
         description = "Cron schedule for ncps LRU cache eviction.";
+      };
+
+      extraUpstreamUrls = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Higher-priority upstream cache URLs prepended before the internet upstreams (e.g. chaining compute's ncps through server's ncps so both stay warm).";
       };
 
       upstreamUrls = lib.mkOption {
@@ -87,25 +103,54 @@ in
       enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Use the LAN ncps binary cache proxy with automatic fallback to upstream caches.";
+        description = "Use the LAN ncps binary cache tier(s) with automatic fallback to upstream caches.";
       };
 
-      url = lib.mkOption {
-        type = lib.types.str;
-        default = "http://192.168.50.232:8501";
-        description = "Base URL of the ncps binary cache proxy.";
-      };
-
-      priority = lib.mkOption {
-        type = lib.types.int;
-        default = 10;
-        description = "Nix substituter priority (lower is queried first; cache.nixos.org is 40).";
+      caches = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              name = lib.mkOption {
+                type = lib.types.str;
+                description = "Host name matching `host` specialArg (used to rewrite local tier to 127.0.0.1).";
+              };
+              hostName = lib.mkOption {
+                type = lib.types.str;
+                description = "LAN IP or hostname of this ncps server.";
+              };
+              port = lib.mkOption {
+                type = lib.types.port;
+                default = 8501;
+                description = "TCP port of this ncps server.";
+              };
+              priority = lib.mkOption {
+                type = lib.types.int;
+                description = "Nix substituter priority (lower is queried first; cache.nixos.org is 40).";
+              };
+            };
+          }
+        );
+        default = [
+          {
+            name = "compute";
+            hostName = "192.168.50.232";
+            port = 8501;
+            priority = 10;
+          }
+          {
+            name = "server";
+            hostName = "192.168.50.188";
+            port = 8501;
+            priority = 20;
+          }
+        ];
+        description = "Ordered LAN ncps binary cache tiers (compute -> server -> upstream).";
       };
 
       connectTimeout = lib.mkOption {
         type = lib.types.int;
         default = 5;
-        description = "Seconds before Nix gives up on an unreachable cache and falls back to upstream.";
+        description = "Seconds before Nix gives up on an unreachable cache tier and falls back to the next one.";
       };
     };
 
@@ -131,32 +176,8 @@ in
       client = {
         enable = lib.mkOption {
           type = lib.types.bool;
-          default = !builderServerCfg.enable;
-          description = "Offload Nix builds to the remote builder with automatic local fallback when unreachable.";
-        };
-
-        sshAlias = lib.mkOption {
-          type = lib.types.str;
-          default = "nix-builder-compute";
-          description = "SSH Host alias configured in /etc/ssh/ssh_config for the remote builder.";
-        };
-
-        hostName = lib.mkOption {
-          type = lib.types.str;
-          default = "192.168.50.232";
-          description = "IP address or hostname of the remote Nix builder.";
-        };
-
-        sshUser = lib.mkOption {
-          type = lib.types.str;
-          default = "nix-builder";
-          description = "SSH user on the remote Nix builder.";
-        };
-
-        publicHostKey = lib.mkOption {
-          type = lib.types.str;
-          default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINUsZg4CEYxqgLPAx9lQ/b8FS9ylsXuuhK5aEy2FiHGH";
-          description = "SSH host public key of the remote builder for /etc/ssh/ssh_known_hosts.";
+          default = true;
+          description = "Offload Nix builds to LAN builders (compute -> server -> localhost) with automatic fallback.";
         };
 
         sopsKey = lib.mkOption {
@@ -165,33 +186,77 @@ in
           description = "Key name in secrets/common.yaml containing the SSH private key for remote builds.";
         };
 
-        maxJobs = lib.mkOption {
-          type = lib.types.int;
-          default = 16;
-          description = "Maximum concurrent build jobs advertised by the remote builder.";
-        };
-
-        speedFactor = lib.mkOption {
-          type = lib.types.int;
-          default = 2;
-          description = "Relative build speed factor (>1 prefers remote builder over localhost while keeping local fallback).";
-        };
-
         connectTimeout = lib.mkOption {
           type = lib.types.int;
           default = 5;
-          description = "SSH ConnectTimeout in seconds so offline/off-LAN builds fail over to localhost quickly.";
+          description = "SSH ConnectTimeout in seconds so offline/off-LAN builds fail over quickly.";
         };
 
-        supportedFeatures = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
+        machines = lib.mkOption {
+          type = lib.types.listOf (
+            lib.types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Host name matching `host` specialArg (automatically filtered out on self).";
+                };
+                sshAlias = lib.mkOption {
+                  type = lib.types.str;
+                  description = "SSH Host alias configured in /etc/ssh/ssh_config.";
+                };
+                hostName = lib.mkOption {
+                  type = lib.types.str;
+                  description = "IP address or hostname of the remote builder.";
+                };
+                sshUser = lib.mkOption {
+                  type = lib.types.str;
+                  default = "nix-builder";
+                  description = "SSH user on the remote builder.";
+                };
+                publicHostKey = lib.mkOption {
+                  type = lib.types.str;
+                  description = "SSH host public key for /etc/ssh/ssh_known_hosts.";
+                };
+                maxJobs = lib.mkOption {
+                  type = lib.types.int;
+                  description = "Maximum concurrent build jobs advertised by this builder.";
+                };
+                speedFactor = lib.mkOption {
+                  type = lib.types.int;
+                  description = "Relative build speed factor (higher is preferred first; localhost is 1).";
+                };
+                supportedFeatures = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [
+                    "nixos-test"
+                    "benchmark"
+                    "big-parallel"
+                    "kvm"
+                  ];
+                  description = "Nix system features supported by this builder.";
+                };
+              };
+            }
+          );
           default = [
-            "nixos-test"
-            "benchmark"
-            "big-parallel"
-            "kvm"
+            {
+              name = "compute";
+              sshAlias = "nix-builder-compute";
+              hostName = "192.168.50.232";
+              maxJobs = 16;
+              speedFactor = 4;
+              publicHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINUsZg4CEYxqgLPAx9lQ/b8FS9ylsXuuhK5aEy2FiHGH";
+            }
+            {
+              name = "server";
+              sshAlias = "nix-builder-server";
+              hostName = "192.168.50.188";
+              maxJobs = 12;
+              speedFactor = 2;
+              publicHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE/0NnftI6sYxO1mAeJrTlAnj3bqqgFtXoWiqGP2lokb";
+            }
           ];
-          description = "Nix system features supported by the remote builder.";
+          description = "Ordered LAN remote builders (compute -> server -> localhost).";
         };
       };
     };
@@ -214,10 +279,9 @@ in
           maxSize = serverCfg.maxSize;
           lru.schedule = serverCfg.lruSchedule;
           upstream = {
-            urls = serverCfg.upstreamUrls;
+            urls = serverCfg.extraUpstreamUrls ++ serverCfg.upstreamUrls;
             publicKeys = serverCfg.upstreamPublicKeys;
             dialerTimeout = "5s";
-            responseHeaderTimeout = "10s";
           };
         };
       };
@@ -229,9 +293,7 @@ in
 
     (lib.mkIf clientCfg.enable {
       nix.settings = {
-        substituters = lib.mkBefore [
-          "${effectiveClientUrl}?priority=${toString clientCfg.priority}"
-        ];
+        substituters = lib.mkBefore resolvedCacheSubstituters;
         connect-timeout = lib.mkDefault clientCfg.connectTimeout;
         fallback = lib.mkDefault true;
       };
@@ -256,7 +318,7 @@ in
       };
     })
 
-    (lib.mkIf builderClientCfg.enable {
+    (lib.mkIf enableBuilderClient {
       sops.secrets."nix_builder_ssh_key" = {
         key = builderClientCfg.sopsKey;
         sopsFile = ../../../secrets/common.yaml;
@@ -266,43 +328,46 @@ in
       };
 
       programs.ssh = {
-        knownHosts.${builderClientCfg.sshAlias} = {
-          hostNames = [
-            builderClientCfg.hostName
-            builderClientCfg.sshAlias
-          ];
-          publicKey = builderClientCfg.publicHostKey;
-        };
+        knownHosts = builtins.listToAttrs (
+          map (m: {
+            name = m.sshAlias;
+            value = {
+              hostNames = [
+                m.hostName
+                m.sshAlias
+              ];
+              publicKey = m.publicHostKey;
+            };
+          }) effectiveBuildMachines
+        );
 
-        extraConfig = ''
-          Host ${builderClientCfg.sshAlias}
-            HostName ${builderClientCfg.hostName}
-            User ${builderClientCfg.sshUser}
+        extraConfig = lib.concatMapStringsSep "\n" (m: ''
+          Host ${m.sshAlias}
+            HostName ${m.hostName}
+            User ${m.sshUser}
             IdentityFile ${config.sops.secrets."nix_builder_ssh_key".path}
             IdentitiesOnly yes
             ConnectTimeout ${toString builderClientCfg.connectTimeout}
             ServerAliveInterval 15
             ServerAliveCountMax 3
-        '';
+        '') effectiveBuildMachines;
       };
 
       nix = {
         distributedBuilds = true;
         settings.builders-use-substitutes = true;
-        buildMachines = [
-          {
-            hostName = builderClientCfg.sshAlias;
-            protocol = "ssh-ng";
-            sshUser = builderClientCfg.sshUser;
-            sshKey = config.sops.secrets."nix_builder_ssh_key".path;
-            system = "x86_64-linux";
-            inherit (builderClientCfg)
-              maxJobs
-              speedFactor
-              supportedFeatures
-              ;
-          }
-        ];
+        buildMachines = map (m: {
+          hostName = m.sshAlias;
+          protocol = "ssh-ng";
+          sshUser = m.sshUser;
+          sshKey = config.sops.secrets."nix_builder_ssh_key".path;
+          system = "x86_64-linux";
+          inherit (m)
+            maxJobs
+            speedFactor
+            supportedFeatures
+            ;
+        }) effectiveBuildMachines;
       };
     })
   ];

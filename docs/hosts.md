@@ -52,26 +52,35 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
 - **LAN IP**: `192.168.50.232`
 - **Profile**: `server` (headless, `/tmp` on disk, Prometheus `node_exporter` on `:9100`)
 - **GPU**: NVIDIA GTX 1660 Super (`open = true`), CUDA toolkit, and `nvidia-container-toolkit` (`custom.hardware.nvidia.cuda.enable = true`)
-- **Nix Cache & Remote Builder**: `ncps` pull-through binary cache (`:8501`, `/var/lib/ncps`, 50G LRU cap) + `nix-builder` SSH remote build server for other hosts (`laptop`, `server`, `k3s-agent`; `desktop` opts out of remote builds)
+- **Nix Cache & Remote Builder**: Tier-1 `ncps` pull-through binary cache (`:8501`, `/var/lib/ncps`, 50G LRU cap, chained through `server` so both stay warm) + primary `nix-builder` SSH remote build server (`16` jobs)
 - **K3s**: Agent joining `https://192.168.50.188:6443` with label `role=small-services`
 
 ---
 
-## ⚡ Nix Cache & Remote Builder (`compute`)
+## ⚡ Nix Cache & Remote Builders (`compute` → `server` → upstream/local)
 
 Configured via `custom.services.nixCache` (`modules/nixos/services/nix-cache.nix`):
 
-- **Binary cache (`ncps`)**: All hosts query `http://192.168.50.232:8501?priority=10` first (`http://127.0.0.1:8501?priority=10` on `compute`). Upstream signatures pass through directly (`signNarinfo = false`). If `compute` is down or `laptop` is off-LAN, Nix hits `connect-timeout = 5` and automatically falls back to `cache.nixos.org`, Cachix, and Chaotic Nyx.
-- **Remote builds (`ssh-ng://nix-builder@nix-builder-compute`)**: Enabled on `laptop`, `server`, and `k3s-agent` (disabled on `desktop` and `compute`). Client hosts evaluate flakes/Home Manager locally and ship only self-contained `.drv` build recipes to `compute`, which fetches build dependencies via its local `ncps` (`builders-use-substitutes = true`). If `compute` is unreachable, SSH times out after 5 seconds (`ConnectTimeout 5`) and Nix automatically falls back to local builds.
+- **Binary cache trickle (`ncps`, port `8501`)**:
+  1. `compute` (`192.168.50.232:8501`, `priority=10`) — queried first; cold misses chain through `server:8501` before hitting internet upstreams so **both** `compute` and `server` stay warm.
+  2. `server` (`192.168.50.188:8501`, `priority=20`) — queried second if `compute` is down.
+  3. Upstream (`cache.nixos.org`, Cachix, Chaotic Nyx) — queried if both `compute` and `server` are down or `laptop` is off-LAN (`connect-timeout = 5`, `fallback = true`).
+  - Upstream signatures pass straight through (`signNarinfo = false`), so no extra cache signing keys are required.
+- **Remote builder trickle (`ssh-ng://nix-builder@...`)**:
+  1. `compute` (`16` jobs, `speedFactor = 4`) — preferred first.
+  2. `server` (`12` jobs, `speedFactor = 2`) — fallback if `compute` is down or saturated.
+  3. `localhost` (`speedFactor = 1`) — final fallback if both are unreachable (`ConnectTimeout 5`).
+  - Active on `laptop` and `k3s-agent` (`compute` → `server` → local), and `server` (`compute` → local). Disabled on `desktop` (faster locally) and `compute` (primary builder).
+  - Client hosts evaluate flakes/Home Manager locally and ship only self-contained `.drv` build recipes; builders pull dependencies via their local `ncps` (`builders-use-substitutes = true`).
 - **Per-host overrides**:
-  - `custom.services.nixCache.builder.client.enable = false;` — Keep LAN caching, disable remote builds (used on `desktop`).
-  - `custom.services.nixCache.client.enable = false;` — Disable the LAN `ncps` substituter entirely on a host.
+  - `custom.services.nixCache.builder.client.enable = false;` — Keep LAN caching, disable remote builds (used on `desktop` and `compute`).
+  - `custom.services.nixCache.client.enable = false;` — Disable the LAN `ncps` substituters on a host.
 - **One-off CLI bypasses**:
   ```fish
   # Skip remote builds for a single switch (build locally)
   nh os switch -- --builders ""
 
-  # Skip compute's ncps cache for a single switch
+  # Skip LAN ncps caches for a single switch
   nh os switch -- --substituters "https://cache.nixos.org https://nix-community.cachix.org https://nix-gaming.cachix.org https://noctalia.cachix.org https://nyx-cache.chaotic.cx"
   ```
 

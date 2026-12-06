@@ -35,6 +35,12 @@
         flannelNetworking = true;
       };
 
+      # Tier-2 ncps pull-through binary cache & fallback remote builder (behind compute).
+      nixCache = {
+        server.enable = true;
+        builder.server.enable = true;
+      };
+
       # Optional: Isolated AirVPN confinement + exit-node routing on server
       # (host routing, K3s, NetBird, Tailscale, AdGuard, SSH remain untouched).
       # Add `airvpn/server/{private_key,preshared_key}` to `secrets/server/airvpn.yaml` before enabling.
