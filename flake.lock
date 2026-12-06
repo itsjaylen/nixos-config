@@ -21,6 +21,26 @@
         "type": "github"
       }
     },
+    "aiostreams": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796596710,
+        "narHash": "sha256-SaHzBnbkdCiijWOWi1DHSQtAwbxdcgH6H6GvkVctr6g=",
+        "owner": "itsjaylen",
+        "repo": "AIOStreams",
+        "rev": "2e7cf0742e3307363f4143f0d1401632346e599c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "itsjaylen",
+        "repo": "AIOStreams",
+        "type": "github"
+      }
+    },
     "amethyst-mod-manager": {
       "inputs": {
         "nixpkgs": [
@@ -944,6 +964,7 @@
     "root": {
       "inputs": {
         "aiometadata": "aiometadata",
+        "aiostreams": "aiostreams",
         "amethyst-mod-manager": "amethyst-mod-manager",
         "bootvine": "bootvine",
         "chaotic": "chaotic",

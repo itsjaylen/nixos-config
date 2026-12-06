@@ -10,8 +10,8 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 
 | Service | File | Ports | Notes |
 |---|---|---|---|
-| 🐘 **PostgreSQL 16** | `postgresql.nix` | `5432` | Shared DB for `gitea`, `immich`, `slopuploader`, `kaneo`, `aiometadata` (LAN + K3s pod CIDR `10.42.0.0/16`) |
-| ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich (DB 0) and AIOMetadata (DB 1) |
+| 🐘 **PostgreSQL 16** | `postgresql.nix` | `5432` | Shared DB for `gitea`, `immich`, `slopuploader`, `kaneo`, `aiometadata`, `aiostreams` (LAN + K3s pod CIDR `10.42.0.0/16`) |
+| ⚡ **Redis** | `redis.nix` | `6379` (local) | Shared cache used by Immich (DB 0), AIOMetadata (DB 1), and AIOStreams (DB 2) |
 | 🏛️ **ClickHouse** | `clickhouse.nix` | `8123`, `9000`, `9363` | Columnar DB for Rustlog + Prometheus metrics endpoint (`:9363`) |
 | 🪣 **Garage v2** | `garage.nix` | `3900` (S3), `3901` (RPC) | S3-compatible object storage with declarative `garage-init` key & bucket provisioning |
 | 📁 **FileBrowser Quantum** | `filebrowser.nix` | `8085` | Modern web file manager (`pkgs.filebrowser-quantum`) serving `/srv/files` (SOPS `filebrowser/admin_password` via `LoadCredential`, proxied by Traefik at `https://files.arpa`) |
@@ -23,7 +23,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 
 | Service | File | Ports | Notes |
 |---|---|---|---|
-| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`home`, `git`, `files`, `adguard`, `grafana`, `prometheus`, `immich`, `obs`, `ingest`, `rustlog`, `s3`, `mc`, `aio`, plus `netbird.itsjaylen.com` -> `192.168.50.188`) |
+| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`home`, `git`, `files`, `adguard`, `grafana`, `prometheus`, `immich`, `obs`, `ingest`, `rustlog`, `s3`, `mc`, `aio`, `streams`, plus `netbird.itsjaylen.com` -> `192.168.50.188`) |
 | 🐙 **Gitea + Actions Runner** | `gitea.nix` | `3000`, `2222` | Self-hosted Git forge (also the upstream GitRepository for Flux) + host runner |
 | 🐦 **NetBird Server + Dashboard** | `netbird.nix` | `8082`, `8083` (TCP); `3478` (UDP STUN) | Self-hosted combined NetBird control plane + embedded IdP + web UI (`https://netbird.itsjaylen.com`, proxied by K3s Traefik) |
 | ⚡ **Nix Cache (`ncps`) & Remote Builder** | `modules/nixos/services/nix-cache.nix` | `8501` (TCP), `22` (SSH) | Tier-2 pull-through Nix binary cache (`/var/lib/ncps`, 50G LRU cap, `/metrics`) & fallback `nix-builder` behind `compute` |
@@ -50,4 +50,5 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 | 📥 **IngestGo** | `ingestgo.nix` | `7070` | Stream ingest controller talking to local MediaMTX & OBS via `LoadCredential` |
 | 💬 **Rustlog** | `rustlog.nix` | `8025` | Twitch IRC logger (built from `pkgs/rustlog`) writing to ClickHouse |
 | 🎬 **AIOMetadata** | `aiometadata.nix` | `3232` | Stremio metadata addon (PostgreSQL via peer auth + shared `redis-main` DB 1 + local LumiereDB on `127.0.0.1:8000` + SOPS `aiometadata/env`) |
+| 📡 **AIOStreams** | `aiostreams.nix` | `3233` | Stremio super-addon (PostgreSQL via peer auth + shared `redis-main` DB 2 + `ffprobe`/`mimalloc` + SOPS `aiostreams/env`, proxied at `streams.arpa` / `https://aiostreams.itsjaylen.com`) |
 | ⛏️ **Minecraft** | `minecraft/` | `25565–25567`, `8100` | `nix-minecraft` servers (`youer` active; `vanilla`, `modded`, `cobblemon`, `packwiztest` templates preserved) |

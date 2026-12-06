@@ -100,6 +100,7 @@ _: {
         "||s3.arpa^$dnsrewrite=192.168.50.188"
         "||mc.arpa^$dnsrewrite=192.168.50.188"
         "||aio.arpa^$dnsrewrite=192.168.50.188"
+        "||streams.arpa^$dnsrewrite=192.168.50.188"
         "||netbird.itsjaylen.com^$dnsrewrite=192.168.50.188"
         # Allowlist TCPShield CNAME targets used by play.itsjaylen.com (Minecraft)
         "@@||tcpshield.net^"

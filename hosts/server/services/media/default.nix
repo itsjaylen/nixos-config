@@ -8,5 +8,6 @@
     ./obs.nix
     ./rustlog.nix
     ./aiometadata.nix
+    ./aiostreams.nix
   ];
 }

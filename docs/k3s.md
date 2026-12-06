@@ -22,7 +22,7 @@ The homelab runs a 3-node K3s cluster managed declaratively through **Flux CD**,
   - ☁️ `apps/cloudflared.yaml` — 2-replica Cloudflare Tunnel Daemon
   - 📤 `apps/slopuploader.yaml` — File uploader (scheduled on `role=small-services`, NodePort `30080`)
   - 🏠 `apps/homepage.yaml` — Central frosted-glass homelab dashboard with live K3s/Prometheus/Minecraft widgets (RBAC + ConfigMap + Deployment on `role=small-services`, NodePort `30089`, Traefik `home.arpa`)
-  - 🔀 `apps/lan-routes.yaml` — `ExternalName` Services + Traefik `IngressRoute`s (HTTP + self-signed HTTPS via `tls: {}`) for `files.arpa`, `adguard.arpa`, `grafana.arpa`, `prometheus.arpa`, `immich.arpa`, `obs.arpa`, `ingest.arpa`, `rustlog.arpa`, `s3.arpa`, `mc.arpa`, and `aio.arpa`
+  - 🔀 `apps/lan-routes.yaml` — `ExternalName` Services + Traefik `IngressRoute`s (HTTP + self-signed HTTPS via `tls: {}`) for `files.arpa`, `adguard.arpa`, `grafana.arpa`, `prometheus.arpa`, `immich.arpa`, `obs.arpa`, `ingest.arpa`, `rustlog.arpa`, `s3.arpa`, `mc.arpa`, `aio.arpa`, and `streams.arpa`
   - 🐙 `apps/gitea.yaml` — ExternalName + Traefik `IngressRoute` (`git.arpa` -> `192.168.50.188:3000`)
   - 🐦 `apps/netbird.yaml` — ExternalName + Traefik `IngressRoute` (`netbird.itsjaylen.com` -> `192.168.50.188:8082` h2c/HTTP + `:8083` dashboard, Let's Encrypt TLS)
   - 🚦 `apps/traefik-config.yaml` — Enables `allowExternalNameServices` + Let's Encrypt TLS-ALPN-01 certResolver (`letsencrypt`) with persistent `/data/acme.json` in Traefik

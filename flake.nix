@@ -121,6 +121,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    aiostreams = {
+      url = "github:itsjaylen/AIOStreams";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";

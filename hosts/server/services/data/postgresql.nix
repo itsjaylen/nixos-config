@@ -11,6 +11,7 @@
       "slopuploader"
       "kaneo"
       "aiometadata"
+      "aiostreams"
     ];
     ensureUsers = [
       {
@@ -31,6 +32,10 @@
       }
       {
         name = "aiometadata";
+        ensureDBOwnership = true;
+      }
+      {
+        name = "aiostreams";
         ensureDBOwnership = true;
       }
     ];

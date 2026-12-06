@@ -319,3 +319,32 @@ spec:
         - name: aiometadata-external
           port: 3232
   tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aiostreams-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 3233
+      targetPort: 3233
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: aiostreams
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`streams.arpa`)
+      kind: Rule
+      services:
+        - name: aiostreams-external
+          port: 3233
+  tls: {}
