@@ -13,12 +13,19 @@
       cuda.enable = true;
     };
 
-    services.k3s = {
-      enable = true;
-      role = "agent";
-      serverAddr = "https://192.168.50.188:6443";
-      flannelNetworking = true;
-      extraFlags = [ "--node-label=role=small-services" ];
+    services = {
+      k3s = {
+        enable = true;
+        role = "agent";
+        serverAddr = "https://192.168.50.188:6443";
+        flannelNetworking = true;
+        extraFlags = [ "--node-label=role=small-services" ];
+      };
+
+      nixCache = {
+        server.enable = true;
+        builder.server.enable = true;
+      };
     };
   };
 }

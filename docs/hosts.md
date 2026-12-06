@@ -51,6 +51,7 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
 - **LAN IP**: `192.168.50.232`
 - **Profile**: `server` (headless, `/tmp` on disk, Prometheus `node_exporter` on `:9100`)
 - **GPU**: NVIDIA GTX 1660 Super (`open = true`), CUDA toolkit, and `nvidia-container-toolkit` (`custom.hardware.nvidia.cuda.enable = true`)
+- **Nix Cache & Remote Builder**: `ncps` pull-through binary cache (`:8501`, `/var/lib/ncps`, 50G LRU cap) + `nix-builder` SSH remote build server for all other hosts
 - **K3s**: Agent joining `https://192.168.50.188:6443` with label `role=small-services`
 
 ---
