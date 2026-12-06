@@ -120,7 +120,11 @@
       url = "github:itsjaylen/aiometadata";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    
+
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -158,6 +162,20 @@
             ./hosts/${host}
           ];
         };
+
+      mkDeployNode = hostName: hostname: {
+        inherit hostname;
+        sshUser = username;
+        interactiveSudo = true;
+        autoRollback = true;
+        magicRollback = true;
+        confirmTimeout = 60;
+
+        profiles.system = {
+          user = "root";
+          path = inputs.deploy-rs.lib.${system}.activate.nixos self.nixosConfigurations.${hostName};
+        };
+      };
     in
     {
       packages.${system} = import ./pkgs { inherit inputs pkgs; };
@@ -169,6 +187,14 @@
         "k3s-agent"
         "compute"
       ] mkHost;
+
+      deploy.nodes = {
+        server = mkDeployNode "server" "192.168.50.188";
+        compute = mkDeployNode "compute" "192.168.50.232";
+        k3s-agent = mkDeployNode "k3s-agent" "192.168.50.239";
+      };
+
+      checks.${system} = inputs.deploy-rs.lib.${system}.deployChecks self.deploy;
 
       formatter.${system} = pkgs.treefmt.withConfig {
         runtimeInputs = with pkgs; [

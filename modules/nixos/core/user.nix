@@ -55,10 +55,16 @@ in
 
     programs.fish.enable = true;
 
-    nix.settings.allowed-users = [
-      username
-      "@wheel"
-    ];
+    nix.settings = {
+      allowed-users = [
+        username
+        "@wheel"
+      ];
+      trusted-users = [
+        "root"
+        "@wheel"
+      ];
+    };
 
     home-manager = lib.mkIf cfg.homeManager.enable {
       useUserPackages = true;

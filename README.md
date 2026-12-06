@@ -69,6 +69,12 @@ nh os test
 # ⚡ Build and switch current host
 nh os switch
 
+# 🚀 Deploy headless servers remotely from desktop (with magic rollback)
+deploy .#server
+deploy .#compute
+deploy .#k3s-agent
+deploy # all 3 servers
+
 # 🔍 Dry-build any host without switching
 nixos-rebuild dry-build --flake .#server
 
