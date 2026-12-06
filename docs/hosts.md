@@ -26,6 +26,7 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
   - `nvidia-ogkm.nix` — Custom NVIDIA `620.70.06` open kernel module build with patch hook
   - `elden-ring.nix` — Elden Ring Convergence mod manager
   - `custom.boot.winchain` — Dual-boot Windows chainloading via `systemd-boot`
+  - `custom.services.nixCache.builder.client.enable = false` — Builds locally (faster than `compute`) while still using `compute`'s LAN `ncps` binary cache
   - `powerManagement.cpuFreqGovernor = "performance"`
 
 ### 💻 `laptop` (`hosts/laptop/`)
@@ -51,8 +52,28 @@ Every host lives under `hosts/<name>/` with a thin declarative `default.nix` and
 - **LAN IP**: `192.168.50.232`
 - **Profile**: `server` (headless, `/tmp` on disk, Prometheus `node_exporter` on `:9100`)
 - **GPU**: NVIDIA GTX 1660 Super (`open = true`), CUDA toolkit, and `nvidia-container-toolkit` (`custom.hardware.nvidia.cuda.enable = true`)
-- **Nix Cache & Remote Builder**: `ncps` pull-through binary cache (`:8501`, `/var/lib/ncps`, 50G LRU cap) + `nix-builder` SSH remote build server for all other hosts
+- **Nix Cache & Remote Builder**: `ncps` pull-through binary cache (`:8501`, `/var/lib/ncps`, 50G LRU cap) + `nix-builder` SSH remote build server for other hosts (`laptop`, `server`, `k3s-agent`; `desktop` opts out of remote builds)
 - **K3s**: Agent joining `https://192.168.50.188:6443` with label `role=small-services`
+
+---
+
+## ⚡ Nix Cache & Remote Builder (`compute`)
+
+Configured via `custom.services.nixCache` (`modules/nixos/services/nix-cache.nix`):
+
+- **Binary cache (`ncps`)**: All hosts query `http://192.168.50.232:8501?priority=10` first (`http://127.0.0.1:8501?priority=10` on `compute`). Upstream signatures pass through directly (`signNarinfo = false`). If `compute` is down or `laptop` is off-LAN, Nix hits `connect-timeout = 5` and automatically falls back to `cache.nixos.org`, Cachix, and Chaotic Nyx.
+- **Remote builds (`ssh-ng://nix-builder@nix-builder-compute`)**: Enabled on `laptop`, `server`, and `k3s-agent` (disabled on `desktop` and `compute`). Client hosts evaluate flakes/Home Manager locally and ship only self-contained `.drv` build recipes to `compute`, which fetches build dependencies via its local `ncps` (`builders-use-substitutes = true`). If `compute` is unreachable, SSH times out after 5 seconds (`ConnectTimeout 5`) and Nix automatically falls back to local builds.
+- **Per-host overrides**:
+  - `custom.services.nixCache.builder.client.enable = false;` — Keep LAN caching, disable remote builds (used on `desktop`).
+  - `custom.services.nixCache.client.enable = false;` — Disable the LAN `ncps` substituter entirely on a host.
+- **One-off CLI bypasses**:
+  ```fish
+  # Skip remote builds for a single switch (build locally)
+  nh os switch -- --builders ""
+
+  # Skip compute's ncps cache for a single switch
+  nh os switch -- --substituters "https://cache.nixos.org https://nix-community.cachix.org https://nix-gaming.cachix.org https://noctalia.cachix.org https://nyx-cache.chaotic.cx"
+  ```
 
 ---
 
