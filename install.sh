@@ -195,6 +195,15 @@ if [[ $MODE == "vm" ]]; then
   echo -e "${BLUE}==> Building QEMU VM for '$HOSTNAME'...${NC}"
   nixos-rebuild build-vm --flake ".#$HOSTNAME" --accept-flake-config
   echo -e "${GREEN}==> VM build complete! Run with: ./result/bin/run-$HOSTNAME-vm${NC}"
+elif command -v nh >/dev/null 2>&1; then
+  if [[ $MODE == "dry-build" ]]; then
+    echo -e "${BLUE}==> Running nh os build --dry for '$HOSTNAME'...${NC}"
+    nh os build . -H "$HOSTNAME" --dry -- --accept-flake-config
+  else
+    echo -e "${BLUE}==> Running nh os $MODE for '$HOSTNAME'...${NC}"
+    nh os "$MODE" . -H "$HOSTNAME" -- --accept-flake-config
+  fi
+  echo -e "${GREEN}==> Operation '$MODE' for '$HOSTNAME' completed successfully!${NC}"
 else
   echo -e "${BLUE}==> Running nixos-rebuild $MODE for '$HOSTNAME'...${NC}"
   sudo nixos-rebuild "$MODE" --flake ".#$HOSTNAME" --accept-flake-config

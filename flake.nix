@@ -90,7 +90,7 @@
     };
 
     fmm = {
-      url = "git+http://192.168.50.188:3000/itsjaylen/FactorioModManager.git";
+      url = "git+http://192.168.50.188:3000/itsjaylen/FactorioModManager.git?ref=dev";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

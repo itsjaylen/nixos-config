@@ -10,6 +10,7 @@
     ./kitty.nix
     ./starship.nix
     ./superfile
+    ./yazi.nix
     ./zoxide.nix
   ];
 }

@@ -38,7 +38,7 @@ spec:
             - name: PORT
               value: "8080"
             - name: BASE_URL
-              value: "http://slopuploader.itsjaylen.com"
+              value: "http://i.itsjaylen.com"
             - name: DB_TYPE
               value: "postgres"
             - name: POSTGRES_PASSWORD
@@ -113,7 +113,7 @@ metadata:
   namespace: default
 spec:
   rules:
-    - host: slopuploader.itsjaylen.com
+    - host: i.itsjaylen.com
       http:
         paths:
           - path: /

@@ -17,7 +17,8 @@ exec 200>&-
 
 # Configuration
 LOG_DIR="$HOME/.config/niri/data"
-API_URL="https://potat.irish/api/upload"
+API_URL="https://i.itsjaylen.com/upload"
+KEY_FILE="${SLOPUPLOADER_KEY_FILE:-/run/secrets/slopuploader_upload_key}"
 
 # Cleanup trap to remove leftover lock & temp files on exit
 cleanup() {
@@ -93,20 +94,58 @@ if [ "$FAST_MODE" = false ]; then
   upload_target="$annotated_file"
 fi
 
-# 3. Upload to potat.irsh
-if ! response=$(curl -sS -F "file=@$upload_target" "$API_URL"); then
-  send_toast "Upload Failed" "Could not connect to potat.irsh" "error" "network-error"
+# 3. Load Personal Upload Key (if available) & Upload to SlopUploader
+UPLOAD_KEY="${SLOPUPLOADER_KEY:-}"
+if [[ -z $UPLOAD_KEY && -r $KEY_FILE ]]; then
+  UPLOAD_KEY=$(tr -d '\r\n' <"$KEY_FILE")
+elif [[ -z $UPLOAD_KEY && -r "$HOME/.config/slopuploader/key" ]]; then
+  UPLOAD_KEY=$(tr -d '\r\n' <"$HOME/.config/slopuploader/key")
+fi
+
+upload_filename="screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
+curl_args=(
+  -sS
+  -w $'\n%{http_code}'
+  -X POST
+  -F "file=@$upload_target;filename=$upload_filename"
+)
+if [[ -n $UPLOAD_KEY ]]; then
+  curl_args+=(-H "X-Upload-Key: $UPLOAD_KEY")
+fi
+
+if ! raw_response=$(curl "${curl_args[@]}" "$API_URL"); then
+  send_toast "Upload Failed" "Could not connect to i.itsjaylen.com" "error" "network-error"
   exit 1
 fi
 
-link=$(echo "$response" | jq -r .link)
-delete=$(echo "$response" | jq -r .delete)
+http_code="${raw_response##*$'\n'}"
+response="${raw_response%$'\n'*}"
+
+if [[ ! $http_code =~ ^2[0-9]{2}$ ]]; then
+  err_msg=$(jq -r '.error // empty' <<<"$response" 2>/dev/null)
+  send_toast "Upload Failed" "${err_msg:-HTTP $http_code from i.itsjaylen.com}" "error" "network-error"
+  exit 1
+fi
+
+link=$(jq -r '.url // empty' <<<"$response")
+delete=$(jq -r '.delete_url // empty' <<<"$response")
+file_id=$(jq -r '.id // empty' <<<"$response")
+manage_token=$(jq -r '.manage_token // empty' <<<"$response")
+
+if [[ -z $link ]]; then
+  send_toast "Upload Failed" "Unexpected response from i.itsjaylen.com" "error" "network-error"
+  exit 1
+fi
 
 # 4. Copy to Clipboard
 echo -n "$link" | wl-copy
 
 # 5. Success Notification
-send_toast "Uploaded successfully!" "Link: $link" "notice" "content-copy"
+if [[ -n $UPLOAD_KEY ]]; then
+  send_toast "Uploaded successfully!" "Link: $link" "notice" "content-copy"
+else
+  send_toast "Uploaded (untracked)" "No upload key found. Link: $link" "warning" "content-copy"
+fi
 
 # 6. Logging
 mkdir -p "$LOG_DIR"
@@ -114,7 +153,9 @@ log_file="$LOG_DIR/$(date +%F).txt"
 
 {
   echo "[$(date +%T)]"
+  echo "ID:     $file_id"
   echo "View:   $link"
   echo "Delete: $delete"
+  [[ -n $manage_token ]] && echo "Token:  $manage_token"
   echo ""
 } >>"$log_file"

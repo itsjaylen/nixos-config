@@ -13,7 +13,7 @@ Encryption rules are defined in [`.sops.yaml`](../.sops.yaml):
 | File | Age Recipients | Keys | Declared By |
 |---|---|---|---|
 | `secrets/common.yaml` | Admin + all 5 hosts | `github_ssh_key`, `gitea_token`, `netbird_setup_key` (when `autoLogin = true`) | `modules/nixos/core/sops.nix`, `modules/nixos/services/netbird.nix` |
-| `secrets/workstation.yaml` | Admin + `desktop`, `laptop` | `qbittorrent_password` | `modules/nixos/desktop/torrent.nix` |
+| `secrets/workstation.yaml` | Admin + `desktop`, `laptop` | `qbittorrent_password`, `airvpn/*`, `slopuploader_upload_key` | `modules/nixos/desktop/torrent.nix`, `modules/nixos/desktop/wayland.nix`, `modules/nixos/services/airvpn.nix` |
 | `secrets/k3s.yaml` | Admin + `server`, `k3s-agent`, `compute` | `k3s/node-token` | `modules/nixos/services/k3s.nix` |
 | `secrets/server/infra.yaml` | Admin + `server` | `cloudflare-env`, `garage_rpc_secret`, `garage_s3_access_key`, `garage_s3_secret_key`, `restic_password`, `gitea_runner_token`, `netbird_auth_secret`, `netbird_store_encryption_key`, `netbird_session_cookie_key` | `garage.nix`, `restic.nix`, `gitea.nix`, `netbird.nix` |
 | `secrets/server/monitoring.yaml` | Admin + `server` | `grafana_admin_password`, `grafana_secret_key`, `postgres_exporter_env` | `grafana.nix`, `prometheus.nix` |

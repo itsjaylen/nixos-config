@@ -3,7 +3,7 @@ with lib;
 let
   defaultApps = {
     text = [ "kate.desktop" ];
-    image = [ "imv-dir.desktop" ];
+    image = [ "mpv-image.desktop" ];
     audio = [ "mpv.desktop" ];
     video = [ "mpv.desktop" ];
     directory = [ "org.kde.dolphin.desktop" ];
@@ -17,10 +17,13 @@ let
   mimeMap = {
     text = [ "text/plain" ];
     image = [
+      "image/avif"
       "image/bmp"
       "image/gif"
+      "image/heic"
       "image/jpeg"
       "image/jpg"
+      "image/jxl"
       "image/png"
       "image/svg+xml"
       "image/tiff"
@@ -78,6 +81,20 @@ let
     );
 in
 {
+  xdg.desktopEntries.mpv-image = {
+    name = "mpv (Image Viewer)";
+    exec = "mpv --image-display-duration=inf --keep-open=yes %U";
+    icon = "mpv";
+    terminal = false;
+    type = "Application";
+    categories = [
+      "Graphics"
+      "Viewer"
+    ];
+    mimeType = mimeMap.image;
+    noDisplay = true;
+  };
+
   xdg.configFile."mimeapps.list".force = true;
   xdg.mimeApps.enable = true;
   xdg.mimeApps.associations.added = associations;

@@ -100,7 +100,7 @@ Loaded automatically when `custom.user.homeManager.enable = true` (workstations)
 ```text
 modules/home/
 ├── default.nix
-├── shell/      # Fish, Starship, Kitty, FZF, Zoxide, Direnv, Bat, Btop, Fastfetch, Superfile
+├── shell/      # Fish, Starship, Kitty, FZF, Zoxide, Direnv, Bat, Btop, Fastfetch, Yazi, Superfile
 ├── dev/        # Git + Delta, Lazygit, Neovim, SSH client
 ├── desktop/    # Niri + Piri, Noctalia, GTK/Qt, KDE utilities, Swaylock, EasyEffects, XDG MIMEs
 ├── apps/       # Zen Browser + SwiftDL, Chatterino (Technorino), Discord, Lutris/Prism, Spicetify

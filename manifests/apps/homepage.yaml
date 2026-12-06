@@ -387,7 +387,7 @@ data:
             siteMonitor: https://netbird.itsjaylen.com
         - SlopUploader:
             icon: mdi-cloud-upload
-            href: http://slopuploader.itsjaylen.com
+            href: http://i.itsjaylen.com
             description: File & media uploader
             siteMonitor: http://slopuploader-svc.default.svc.cluster.local/health
         - Garage S3:

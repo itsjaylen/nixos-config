@@ -72,11 +72,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796249278,
-        "narHash": "sha256-hbjWVgzKKx1NmMMwAz6pHNebbACm+96HqHRlSSIKau0=",
+        "lastModified": 1796404688,
+        "narHash": "sha256-HzueyTaQ1wWoeB2qxEHc+RpfRRnBQchpFHZpGPBdyrE=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "744742813aff48b5b91c06b6310c227de5c78b0f",
+        "rev": "6d43764afc3f20a4791857efaf106da62294173d",
         "type": "github"
       },
       "original": {
@@ -299,15 +299,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796324957,
-        "narHash": "sha256-DrvyrgpfagpZ9cFN0Rb9OGYuxcVf7sTdclCE6FW+NQg=",
-        "ref": "refs/heads/main",
-        "rev": "a15f818944779347784ce48dd29a9755d317c89b",
-        "revCount": 11,
+        "lastModified": 1796456971,
+        "narHash": "sha256-NqeslQeaX/6HiIZaz/gC72IpizO9GPd0+JH2IuXfWWM=",
+        "ref": "dev",
+        "rev": "824a5898f9782b9ae6e0dda3e733eafc14aecfd8",
+        "revCount": 38,
         "type": "git",
         "url": "http://192.168.50.188:3000/itsjaylen/FactorioModManager.git"
       },
       "original": {
+        "ref": "dev",
         "type": "git",
         "url": "http://192.168.50.188:3000/itsjaylen/FactorioModManager.git"
       }
@@ -370,11 +371,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230872,
-        "narHash": "sha256-9a7gXi6n3D0sDrTLAxe7nPuGnORAJLEUD5RdYAnQaIs=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "143473a3f5ea6e53c3b3160ea2fa1bf0d57c2440",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "type": "github"
       },
       "original": {
@@ -390,11 +391,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796401240,
+        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
         "type": "github"
       },
       "original": {
@@ -684,11 +685,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1796245949,
-        "narHash": "sha256-GbIsjuSpcFkjBCbw2woJU7nydUffOgS9CTfhPWmQqas=",
+        "lastModified": 1796345251,
+        "narHash": "sha256-uW+OtV7QOlT3lmf2Xz5+PHOG1kE0CfBT8w1fg8rACSI=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "7da5a6ace557751309ea95fae3ac9ed218111036",
+        "rev": "fcb84e73ad9601b13be72a1f0c47b72306b6de29",
         "type": "github"
       },
       "original": {
@@ -869,11 +870,11 @@
     "ogkm-experimental": {
       "flake": false,
       "locked": {
-        "lastModified": 1796258293,
-        "narHash": "sha256-xCEsblgIFYrLD/diDY6GUVk8VPyyI5+2xwVYfOc9Zd0=",
+        "lastModified": 1796432879,
+        "narHash": "sha256-nvo7bNFcmUdIISpglOy7eqXOCfJk0XnZ9ZwN6njFids=",
         "owner": "kakra",
         "repo": "ogkm-experimental",
-        "rev": "326843753401797200ce7039094e146330a2bb8c",
+        "rev": "6deef80b5bc656cd5f0ddbef2dcb9b9c165edf12",
         "type": "github"
       },
       "original": {
@@ -1210,11 +1211,11 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1796324141,
-        "narHash": "sha256-pfsbiG2zuE5+XfW7G2LjYzwqoK03w2SpKgp7fBDmCyk=",
+        "lastModified": 1796441684,
+        "narHash": "sha256-24+NBvwr/WHNdxE3kdHFdIjNwCNqc9CLdxz4IhTIpkE=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "43e050a254aa1109b623216810ea3b0e12e8c299",
+        "rev": "f8698257149514848c50c208ee6008076e6def68",
         "type": "github"
       },
       "original": {

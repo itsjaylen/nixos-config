@@ -3,6 +3,7 @@
   inputs,
   lib,
   pkgs,
+  username,
   ...
 }:
 let
@@ -19,6 +20,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    sops.secrets."slopuploader_upload_key" = {
+      sopsFile = ../../../secrets/workstation.yaml;
+      owner = username;
+      group = "users";
+      mode = "0400";
+    };
+
     programs.niri.enable = true;
     programs.umbriel.enable = true;
     programs.xwayland.enable = true;
