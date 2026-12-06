@@ -21,9 +21,13 @@ in
     custom.user.linger = lib.mkDefault true;
 
     services.openssh.settings = {
+      PermitRootLogin = "prohibit-password";
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
     };
+
+    # Allow key-only root SSH on headless servers for passwordless deploy-rs pushes.
+    users.users.root.openssh.authorizedKeys.keys = config.custom.user.sshAuthorizedKeys;
 
     # Expose Prometheus node metrics on all non-workstation hosts (server, k3s-agent, compute).
     custom.services.monitoring.nodeExporter = {

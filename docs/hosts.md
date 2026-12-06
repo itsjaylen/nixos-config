@@ -89,22 +89,22 @@ Configured via `custom.services.nixCache` (`modules/nixos/services/nix-cache.nix
 
 ## 🚀 Remote Deployments (`deploy-rs`)
 
-Headless servers (`server`, `compute`, `k3s-agent`) are configured as `deploy.nodes` in `flake.nix` (`interactiveSudo = true`, `autoRollback = true`, `magicRollback = true`, `confirmTimeout = 60`). Workstations (`desktop`, `laptop`) continue using local `nh os switch`.
+Headless servers (`server`, `compute`, `k3s-agent`) are configured as `deploy.nodes` in `flake.nix` using key-only `root` SSH (`PermitRootLogin = "prohibit-password"` in `profiles.server`, `autoRollback = true`, `magicRollback = true`, `confirmTimeout = 60`). Workstations (`desktop`, `laptop`) keep `PermitRootLogin = "no"` and continue using local `nh os switch`.
 
 ```fish
-# Deploy a single server from desktop (builds locally, pushes closure)
+# Deploy a single server from desktop (builds locally, pushes closure over key-only SSH)
 deploy .#k3s-agent
 deploy .#compute
 deploy .#server
 
-# Deploy all 3 servers
+# Deploy all 3 servers with zero password prompts
 deploy
 
 # Skip magic rollback for a single run if intentionally changing SSH/network interfaces
 deploy --magic-rollback false .#server
 ```
 
-- **Why `@wheel` is in `nix.settings.trusted-users`**: `deploy-rs` copies locally-built (unsigned) system closures as `jaylen`. On a fresh or pre-existing server that doesn't yet have `@wheel` in `/etc/nix/nix.conf`, either switch that host once locally (or use `--remote-build` once: `deploy --remote-build .#k3s-agent`) so `trusted-users` takes effect for all future local-build pushes.
+- **First-time bootstrap on a server that doesn't yet have `PermitRootLogin = "prohibit-password"`**: run once with `deploy --ssh-user jaylen --interactive-sudo true .#<host>` (or switch locally once), after which plain `deploy` works passwordlessly via SSH keys.
 
 ---
 

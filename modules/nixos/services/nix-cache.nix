@@ -311,10 +311,7 @@ in
 
       nix.settings = {
         allowed-users = [ builderServerCfg.user ];
-        trusted-users = [
-          "root"
-          builderServerCfg.user
-        ];
+        trusted-users = [ builderServerCfg.user ];
       };
     })
 

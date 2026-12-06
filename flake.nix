@@ -165,8 +165,7 @@
 
       mkDeployNode = hostName: hostname: {
         inherit hostname;
-        sshUser = username;
-        interactiveSudo = true;
+        sshUser = "root";
         autoRollback = true;
         magicRollback = true;
         confirmTimeout = 60;

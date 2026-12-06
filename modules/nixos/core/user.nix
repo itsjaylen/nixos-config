@@ -60,10 +60,7 @@ in
         username
         "@wheel"
       ];
-      trusted-users = [
-        "root"
-        "@wheel"
-      ];
+      trusted-users = [ "@wheel" ];
     };
 
     home-manager = lib.mkIf cfg.homeManager.enable {

@@ -14,7 +14,7 @@
     openssh = {
       enable = true;
       settings = {
-        PermitRootLogin = "no";
+        PermitRootLogin = lib.mkDefault "no";
         PasswordAuthentication = lib.mkDefault true;
         KbdInteractiveAuthentication = lib.mkDefault false;
       };
