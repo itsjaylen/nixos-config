@@ -6,6 +6,7 @@
     ./monitoring.nix
     ./netbird.nix
     ./nix-cache.nix
+    ./rex.nix
     ./syncthing.nix
     ./tailscale.nix
   ];

@@ -75,6 +75,7 @@ in
           "https://nix-community.cachix.org"
           "https://nix-gaming.cachix.org"
           "https://noctalia.cachix.org"
+          "https://rex-rune.cachix.org"
         ];
         description = "Upstream binary cache URLs proxied by ncps.";
       };
@@ -88,6 +89,7 @@ in
           "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
           "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+          "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
         ];
         description = "Public keys used by ncps to verify upstream store paths.";
       };

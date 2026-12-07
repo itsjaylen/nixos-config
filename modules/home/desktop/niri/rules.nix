@@ -20,6 +20,16 @@
       }
   }
 
+  // Translucent blurred Rex Rune window (matches Kitty's Gruvbox look)
+  window-rule {
+      match app-id=r"^(rex-rune|dev\.shuv\.rex-rune)$"
+      opacity 0.72
+      background-effect {
+          blur true
+          xray false
+      }
+  }
+
   window-rule {
         match app-id="scratchpad-term"
         open-floating true

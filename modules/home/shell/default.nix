@@ -8,6 +8,7 @@
     ./fish
     ./fzf.nix
     ./kitty.nix
+    ./rex.nix
     ./starship.nix
     ./superfile
     ./yazi.nix

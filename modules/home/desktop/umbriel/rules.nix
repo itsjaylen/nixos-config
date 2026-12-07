@@ -31,6 +31,14 @@
       blur = true;
     }
 
+    # Translucent blurred Rex Rune window (matches Kitty's blurred look as closely as possible;
+    # Rex Rune renders an opaque surface so compositor opacity drives the backdrop blur).
+    {
+      match.app_id = "^(rex-rune|dev\\.shuv\\.rex-rune)$";
+      opacity = 0.72;
+      blur = true;
+    }
+
     # Live blur behind floating and scratchpad windows
     {
       match.is_floating = true;

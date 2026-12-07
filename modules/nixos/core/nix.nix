@@ -29,6 +29,7 @@
       "https://nix-community.cachix.org"
       "https://nix-gaming.cachix.org"
       "https://noctalia.cachix.org"
+      "https://rex-rune.cachix.org"
       # https://cache.nixos.org and https://nyx-cache.chaotic.cx/ are
       # added automatically by NixOS defaults and the Chaotic module.
     ];
@@ -37,6 +38,7 @@
       "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
       "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
     ];
   };
 

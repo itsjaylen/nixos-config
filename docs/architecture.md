@@ -84,6 +84,7 @@ Always enabled across all hosts:
 | `custom.services.monitoring.nodeExporter.*` | `monitoring.nix` | Prometheus `node_exporter` (enabled by default on all `server` profile hosts) |
 | `custom.services.netbird.*` | `netbird.nix` | NetBird mesh VPN client targeting `https://netbird.itsjaylen.com:443` (enabled by default on all hosts, optional SOPS `autoLogin`) |
 | `custom.services.nixCache.*` | `nix-cache.nix` | Two-tier LAN `ncps` pull-through binary cache (`compute` -> `server` -> upstream) + SSH remote builders (`compute` -> `server` -> localhost) with automatic 5s fallback |
+| `custom.services.rex.enable` | `rex.nix` | Rex terminal multiplexer + persistent per-user `systemd.user.services.rex` daemon & SSH terminfo guard (enabled by default on all hosts) |
 | `custom.services.syncthing.enable` | `syncthing.nix` | Declarative Syncthing devices & `Shared` folder |
 | `custom.services.tailscale.*` | `tailscale.nix` | Tailscale mesh VPN (enabled by default on all hosts) |
 
@@ -101,7 +102,7 @@ Loaded automatically when `custom.user.homeManager.enable = true` (workstations)
 ```text
 modules/home/
 ├── default.nix
-├── shell/      # Fish, Starship, Kitty, FZF, Zoxide, Direnv, Bat, Btop, Fastfetch, Yazi, Superfile
+├── shell/      # Fish, Starship, Kitty, Rex Rune, FZF, Zoxide, Direnv, Bat, Btop, Fastfetch, Yazi, Superfile
 ├── dev/        # Git + Delta, Lazygit, Neovim, SSH client
 ├── desktop/    # Niri + Piri, Noctalia, GTK/Qt, KDE utilities, Swaylock, EasyEffects, XDG MIMEs
 ├── apps/       # Zen Browser + SwiftDL, Chatterino (Technorino), Discord, Lutris/Prism, Spicetify
