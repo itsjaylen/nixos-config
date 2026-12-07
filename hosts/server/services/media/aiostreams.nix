@@ -40,6 +40,7 @@ in
       LOG_LEVEL = "info";
       SETTINGS_REFRESH_INTERVAL = 0;
       REGEX_FILTER_ACCESS = "all";
+      SEL_SYNC_ACCESS = "all";
     };
 
     # Secret bootstrap variables (SECRET_KEY, optional AIOSTREAMS_AUTH) from SOPS
