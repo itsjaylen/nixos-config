@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796667485,
-        "narHash": "sha256-UshCXeb+NjBo/NvE70hQaCUCKRx2u2PZ1l+5sQxoII8=",
+        "lastModified": 1796688949,
+        "narHash": "sha256-5JefD4o8K7bIo0lEex0z76abwyMjnHoamUM/VAsynN8=",
         "owner": "itsjaylen",
         "repo": "aiometadata",
-        "rev": "e74be0eac154be12fd21c4bf4fa1cc7d8aad6057",
+        "rev": "503aaa16ef504e7157d756cde8bc52219d280b23",
         "type": "github"
       },
       "original": {
@@ -28,11 +28,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796667444,
-        "narHash": "sha256-00intJqruqLywGgAsJaBUS+mNorlgbCDtKX6RZ4wa3U=",
+        "lastModified": 1796688967,
+        "narHash": "sha256-zGYoz87sCVm+Dg32WxoRAO2r2XlPwbz1p7S6af3ZHYs=",
         "owner": "itsjaylen",
         "repo": "AIOStreams",
-        "rev": "e02d8f03c3cd1fb215132f01090c04b78617d121",
+        "rev": "82fc6b117eac5e447b5cbffdd24b777bc243c1d3",
         "type": "github"
       },
       "original": {
@@ -573,47 +573,6 @@
         "type": "github"
       }
     },
-    "millennium": {
-      "inputs": {
-        "millennium-src": "millennium-src",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "nixpkgs-bun": "nixpkgs-bun"
-      },
-      "locked": {
-        "dir": "packages/nix",
-        "lastModified": 1796674644,
-        "narHash": "sha256-UzjdC1pJMm6BRfN4ghnkQ1VnbqPpN3rVMUx7Wkc562Y=",
-        "owner": "SteamClientHomebrew",
-        "repo": "Millennium",
-        "rev": "6c10fcc87aed7c3b8fc56a36d351776e456eccff",
-        "type": "github"
-      },
-      "original": {
-        "dir": "packages/nix",
-        "owner": "SteamClientHomebrew",
-        "repo": "Millennium",
-        "type": "github"
-      }
-    },
-    "millennium-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796671002,
-        "narHash": "sha256-Q9Q7CbiRR1JgiLUUIaw+gyULvLqOXsuh5cgW3qAGe0E=",
-        "owner": "SteamClientHomebrew",
-        "repo": "Millennium",
-        "rev": "f2f98df33723ea9044c19e31b31a02e7cf4c81e2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "SteamClientHomebrew",
-        "repo": "Millennium",
-        "rev": "f2f98df33723ea9044c19e31b31a02e7cf4c81e2",
-        "type": "github"
-      }
-    },
     "niri": {
       "inputs": {
         "niri-stable": "niri-stable",
@@ -783,22 +742,6 @@
       "original": {
         "type": "tarball",
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
-      }
-    },
-    "nixpkgs-bun": {
-      "locked": {
-        "lastModified": 1790822859,
-        "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
-        "type": "github"
       }
     },
     "nixpkgs-lib": {
@@ -1027,11 +970,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1796683716,
-        "narHash": "sha256-QkRW3MJxo+Z2NIcapwchpacckgMuBrh9aHc4MvHXPu8=",
+        "lastModified": 1796687734,
+        "narHash": "sha256-bIErmJXlpmxt8chSccqVJQhkzd/aI8mvnWTaeJsV3JM=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "0bd8b82419e8c5289e75f753eb6cefa9424a4dc1",
+        "rev": "367aa840e2033f29e07c4fc088b3c23a0ffa4f82",
         "type": "github"
       },
       "original": {
@@ -1055,7 +998,6 @@
         "ingestgo": "ingestgo",
         "maple-mono": "maple-mono",
         "microvm": "microvm",
-        "millennium": "millennium",
         "niri": "niri",
         "niri-session-manager": "niri-session-manager",
         "nix-flatpak": "nix-flatpak",
