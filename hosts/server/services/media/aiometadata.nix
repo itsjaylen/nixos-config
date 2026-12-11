@@ -34,6 +34,7 @@ in
     lumiereDb = {
       createLocally = true;
       timeZone = config.time.timeZone;
+      port = 9991;
     };
 
     # Non-secret environment variables (see .env.example)
@@ -41,6 +42,7 @@ in
       LOG_LEVEL = "info";
       JELLYFIN_API_ENABLED=true;
       META_COLD_STORE_ENABLED=true;
+      LUMIERE_API_BASE="http://127.0.0.1:9991";
     };
 
     # Secret environment variables (ADMIN_KEY, API keys, etc.) from SOPS
