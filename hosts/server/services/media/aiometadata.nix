@@ -35,6 +35,7 @@ in
       createLocally = true;
       timeZone = config.time.timeZone;
       port = 9991;
+      suggestEnabled = true;
     };
 
     # Non-secret environment variables (see .env.example)
