@@ -18,7 +18,7 @@ let
   # Update via /home/jaylen/youer264-pack/sync-pack.sh (commits, pushes, and updates packHash).
   modpack = pkgs.fetchPackwizModpack {
     url = "http://192.168.50.188:3000/itsjaylen/youer264-pack/raw/branch/main/pack.toml";
-    packHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    packHash = "sha256-KHLcMU7NZUm1IYJjZfTjfMM6PgNJrhIE1EjQAGwdim8=";
   };
 
   # Always provide a real mods/ directory even when the pack has no mods yet.
