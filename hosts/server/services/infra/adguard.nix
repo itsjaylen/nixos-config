@@ -9,6 +9,11 @@ _: {
           "192.168.50.188"
         ];
         port = 53;
+        # Disable per-client rate limiting (default 20 req/s drops local service bursts, causing 5s/10s DNS timeouts)
+        ratelimit = 0;
+        # Query all upstreams in parallel and refresh hot cache entries in the background
+        upstream_mode = "parallel";
+        cache_optimistic = true;
         upstream_dns = [
           "9.9.9.9"
           "149.112.112.112"

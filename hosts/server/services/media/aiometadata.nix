@@ -30,7 +30,7 @@ in
 
     imageCache.enable = true;
 
-    # Local LumiereDB container (bound to 127.0.0.1:8000, ~5 GB in /var/lib/lumiere-db)
+    # Local LumiereDB container (bound to 127.0.0.1:9991, ~5 GB in /var/lib/lumiere-db)
     lumiereDb = {
       createLocally = true;
       timeZone = config.time.timeZone;
