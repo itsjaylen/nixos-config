@@ -41,9 +41,9 @@ in
     # Non-secret environment variables (see .env.example)
     settings = {
       LOG_LEVEL = "info";
-      JELLYFIN_API_ENABLED=true;
-      META_COLD_STORE_ENABLED=true;
-      LUMIERE_API_BASE="http://127.0.0.1:9991";
+      JELLYFIN_API_ENABLED = true;
+      META_COLD_STORE_ENABLED = true;
+      LUMIERE_API_BASE = "http://127.0.0.1:9991";
     };
 
     # Secret environment variables (ADMIN_KEY, API keys, etc.) from SOPS

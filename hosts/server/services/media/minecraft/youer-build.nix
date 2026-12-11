@@ -1,38 +1,46 @@
 { pkgs, ... }:
 
 let
-  youerUpdate = pkgs.writeShellApplication {
-    name = "youer-update";
+  mkYouerUpdate =
+    {
+      name,
+      defaultBranch,
+      defaultSrc,
+      defaultOut,
+      service,
+    }:
+    pkgs.writeShellApplication {
+      inherit name;
 
-    runtimeInputs = with pkgs; [
-      jdk25
-      jdk21
-      git
-      coreutils
-      findutils
-      gnugrep
-      systemd
-    ];
+      runtimeInputs = with pkgs; [
+        jdk25
+        jdk21
+        git
+        coreutils
+        findutils
+        gnugrep
+        systemd
+      ];
 
-    text = ''
-      SRC_DIR="''${YOUER_SRC:-$HOME/jars/Youer}"
-      OUT_DIR="''${YOUER_OUT:-/srv/minecraft/jars}"
-      BRANCH="''${YOUER_BRANCH:-26.3}"
+      text = ''
+      SRC_DIR="''${YOUER_SRC:-${defaultSrc}}"
+      OUT_DIR="''${YOUER_OUT:-${defaultOut}}"
+      BRANCH="''${YOUER_BRANCH:-${defaultBranch}}"
       REPO_URL="''${YOUER_REPO:-https://github.com/MohistMC/Youer.git}"
       KEEP="''${YOUER_KEEP:-3}"
       GRADLE_HEAP="''${YOUER_GRADLE_HEAP:-6G}"
-      SERVICE="minecraft-server-youer.service"
+      SERVICE="${service}"
 
       usage() {
         cat <<'EOF'
       Usage:
-        youer-update [build] [--no-pull] [--force] [--restart]
-        youer-update status
-        youer-update rollback [jar-or-commit]
+        ${name} [build] [--no-pull] [--force] [--restart]
+        ${name} status
+        ${name} rollback [jar-or-commit]
 
       Commands:
         build (default)   Fetch/pull upstream Youer, compile if commit not yet built,
-                          deploy to /srv/minecraft/jars, update current.jar symlink,
+                          deploy to ${defaultOut}, update current.jar symlink,
                           and prune older jars.
         status            Show active jar, retained jars, git revision, and service state.
         rollback [target] Point current.jar at the previous jar (or a matching jar/hash).
@@ -40,13 +48,13 @@ let
       Options:
         --no-pull         Build the currently checked-out commit without running git pull.
         --force           Recompile even if a jar for the current commit already exists.
-        --restart         Restart minecraft-server-youer.service after updating current.jar.
+        --restart         Restart ${service} after updating current.jar.
         -h, --help        Show this help message.
 
       Environment overrides:
-        YOUER_SRC         Git clone path (default: $HOME/jars/Youer)
-        YOUER_OUT         Output directory (default: /srv/minecraft/jars)
-        YOUER_BRANCH      Upstream branch (default: 26.3)
+        YOUER_SRC         Git clone path (default: ${defaultSrc})
+        YOUER_OUT         Output directory (default: ${defaultOut})
+        YOUER_BRANCH      Upstream branch (default: ${defaultBranch})
         YOUER_KEEP        Number of built jars to retain (default: 3)
         YOUER_GRADLE_HEAP Gradle JVM max heap (default: 6G)
       EOF
@@ -342,11 +350,31 @@ let
       esac
     '';
   };
+
+  youerUpdate = mkYouerUpdate {
+    name = "youer-update";
+    defaultBranch = "26.3";
+    defaultSrc = "$HOME/jars/Youer";
+    defaultOut = "/srv/minecraft/jars";
+    service = "minecraft-server-youer.service";
+  };
+
+  youer264Update = mkYouerUpdate {
+    name = "youer264-update";
+    defaultBranch = "26.4";
+    defaultSrc = "$HOME/jars/Youer-26.4";
+    defaultOut = "/srv/minecraft/jars/26.4";
+    service = "minecraft-server-youer264.service";
+  };
 in
 {
-  environment.systemPackages = [ youerUpdate ];
+  environment.systemPackages = [
+    youerUpdate
+    youer264Update
+  ];
 
   systemd.tmpfiles.rules = [
     "d /srv/minecraft/jars 0775 jaylen minecraft -"
+    "d /srv/minecraft/jars/26.4 0775 jaylen minecraft -"
   ];
 }
