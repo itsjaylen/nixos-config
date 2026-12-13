@@ -6,6 +6,7 @@ excludes = [
   "result",
   "result-*",
   "**/hardware-configuration.nix",
+  ".tack/**",
 ]
 
 # Clean up unused code/variables in Nix files

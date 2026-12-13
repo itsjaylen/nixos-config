@@ -1,0 +1,18 @@
+{
+  "$declared": {
+    "discord-phoenix-pr": "github:NixOS/nixpkgs?ref=pull/600743/head"
+  },
+  "discord-phoenix-pr": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "11b9cf58693bd170ba52d0f7d85fac1e5908307f",
+    "narHash": "sha256-d1BwTvIYiKL31RN4Us8J5LMQzuBpiXR5/m1YEpGEEf8=",
+    "lastModified": 1797066900,
+    "archive": {
+      "hash": "sha256-V9x7W9MYaFlybC/YyRfUlsjm83hkcPiJeY3nqio85JY=",
+      "outHash": "sha256-VanEe5agPvLdcwIiY8uDyzG0vvV8ha3ouIVch3F+ngw="
+    },
+    "public": true
+  }
+}
