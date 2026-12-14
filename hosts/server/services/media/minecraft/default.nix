@@ -36,7 +36,7 @@ in
     # ./vanilla.nix
     # ./cobblemon.nix
     # ./modded.nix
-    ./youer.nix
+    # ./youer.nix
     ./youer264.nix
     # ./packwiztest.nix
   ];

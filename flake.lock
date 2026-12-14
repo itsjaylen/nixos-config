@@ -28,11 +28,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797114025,
-        "narHash": "sha256-C+mjmP4cgPbGIbRfawKF+Y3oTX+Hahx51mYeLhaz2P0=",
+        "lastModified": 1797200306,
+        "narHash": "sha256-mYZwhHE4WQ23uQTiO/I2ObRWLe04dfzj8GT0EepBW1A=",
         "owner": "itsjaylen",
         "repo": "AIOStreams",
-        "rev": "21a298dfa8dfa87cb19623e70ba042af6618a887",
+        "rev": "ae08b6e2cf7d5a6e97170fadead5944047747303",
         "type": "github"
       },
       "original": {
@@ -110,11 +110,11 @@
     "community-umbriel-shaders": {
       "flake": false,
       "locked": {
-        "lastModified": 1797170634,
-        "narHash": "sha256-la31+CiYgKKY7bG0trjGaBBqnLVMgeOjPM6m5BKj5F8=",
+        "lastModified": 1797193827,
+        "narHash": "sha256-eh4hWXPgf57Ud5uaK2QZ6HNhffMZQhM/T+CnMbXAMOQ=",
         "owner": "noctalia-dev",
         "repo": "community-umbriel-shaders",
-        "rev": "b9c493b95bc25cc3c4d99ad2af0fcf3dd31c1fff",
+        "rev": "9abb3730d6626e04da01462114ac688fccf7192e",
         "type": "github"
       },
       "original": {
@@ -1342,11 +1342,11 @@
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1797179416,
-        "narHash": "sha256-arYuPoA929gQD4YeOr5lTxKWzmhd7AOa47FkAl5NypE=",
+        "lastModified": 1797194516,
+        "narHash": "sha256-v1/DnC5UwjAAzevTU8aF+q/+gF4pSF0lr+ENxWZ67i4=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "473e1bd5517669032385063e26ff5090cc531168",
+        "rev": "1fe24c1f099e033c2f43f2c97ae8c0adeb1938bd",
         "type": "github"
       },
       "original": {
@@ -1401,11 +1401,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797162767,
-        "narHash": "sha256-Xld40MYzu69+WE+Ba+tDJ2xqHklXt3U2uS82rjBuv9g=",
+        "lastModified": 1797186996,
+        "narHash": "sha256-ZJYtRI16vFnQR6eD8R9oAUUt86ECbj5zPsUVwILhH0c=",
         "owner": "noctalia-dev",
         "repo": "xdg-desktop-portal-umbriel",
-        "rev": "0cb4d759fd850211409b7b161787336e68b51105",
+        "rev": "cec1474cb7f0cdc1ebe1d7087694aeef2d297140",
         "type": "github"
       },
       "original": {
