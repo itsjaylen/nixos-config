@@ -204,6 +204,8 @@ let
           mkdir -p "$(dirname "$SRC_DIR")"
           git clone --branch "$BRANCH" "$REPO_URL" "$SRC_DIR"
         elif [ "$no_pull" -eq 0 ]; then
+          # DiffPatch writes untracked patch rejects here when an upstream build fails.
+          rm -rf "$SRC_DIR/rejects"
           if [ -n "$(git -C "$SRC_DIR" status --porcelain)" ]; then
             echo "error: $SRC_DIR has uncommitted changes; clean it or pass --no-pull" >&2
             git -C "$SRC_DIR" status -s >&2

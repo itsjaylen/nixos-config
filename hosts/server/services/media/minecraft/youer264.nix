@@ -18,7 +18,7 @@ let
   # Update via /home/jaylen/youer264-pack/sync-pack.sh (commits, pushes, and updates packHash).
   modpack = pkgs.fetchPackwizModpack {
     url = "http://192.168.50.188:3000/itsjaylen/youer264-pack/raw/branch/main/pack.toml";
-    packHash = "sha256-KHLcMU7NZUm1IYJjZfTjfMM6PgNJrhIE1EjQAGwdim8=";
+    packHash = "sha256-7rRZjti58XH/WOs3+i+Pxi8TF2U19y6/VJDI8fSuIoM=";
   };
 
   # Always provide a real mods/ directory even when the pack has no mods yet.
@@ -40,7 +40,7 @@ in
     jvmOpts = "-Xms4G -Xmx4G";
 
     serverProperties = {
-      server-port = 25566;
+      server-port = 25565;
       motd = "Modded Youer 26.4...";
       enforce-secure-profile = false;
       difficulty = "hard";
