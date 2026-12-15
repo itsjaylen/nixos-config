@@ -19,6 +19,7 @@
     binsider
     bitwise # cli tool for bit / hex manipulation
     caligula # User-friendly, lightweight TUI for disk imaging
+    cf # official Cloudflare CLI
     hyperfine # benchmarking tool
     just # command runner (makefile like)
     pastel # cli to manipulate colors

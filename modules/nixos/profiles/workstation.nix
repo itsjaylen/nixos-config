@@ -1,18 +1,28 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
+  username,
   ...
 }:
 let
   cfg = config.custom.profiles.workstation;
 in
 {
-  options.custom.profiles.workstation = {
-    enable = lib.mkEnableOption "Workstation profile (Wayland/Niri desktop, audio, gaming, virtualization, Home Manager)";
-  };
+  imports = [
+    inputs.chaotic.nixosModules.default
+    ../desktop
+  ];
 
   config = lib.mkIf cfg.enable {
+    sops.secrets."cloudflare_api_token" = {
+      sopsFile = ../../../secrets/workstation.yaml;
+      owner = username;
+      group = "users";
+      mode = "0400";
+    };
+
     # GCC build avoids the Clang/LTO incompatibility with nvidia-open.
     boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_cachyos-gcc;
 

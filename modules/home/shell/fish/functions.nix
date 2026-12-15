@@ -140,5 +140,66 @@ _:
           disown
       end
     '';
+
+    dep = {
+      description = "Deploy NixOS server(s) with deploy-rs piped through nom";
+      body = ''
+        set -l flake_dir "$HOME/nixos-config"
+        set -l target ""
+        set -l deploy_args
+        set -l nix_args
+        set -l after_sep 0
+        set -l expect_val 0
+
+        for arg in $argv
+            if test $after_sep -eq 1
+                set -a nix_args $arg
+            else if test $expect_val -eq 1
+                set -a deploy_args $arg
+                set expect_val 0
+            else if test "$arg" = "--"
+                set after_sep 1
+            else if contains -- "$arg" -f --file -r --result-path --log-dir --ssh-user --profile-user --ssh-opts --groups --fast-connection --auto-rollback --hostname --magic-rollback --confirm-timeout --activation-timeout --temp-path --sudo --interactive-sudo --targets
+                set -a deploy_args $arg
+                set expect_val 1
+            else if test -z "$target"; and not string match -q -- '-*' "$arg"
+                set target $arg
+            else
+                set -a deploy_args $arg
+            end
+        end
+
+        if test -z "$target"
+            if type -q fzf; and isatty stdin
+                set target (printf "%s\n" server compute k3s-agent all | fzf --prompt="deploy> " --height=25% --reverse)
+                if test -z "$target"
+                    return 0
+                end
+            else
+                set target all
+            end
+        end
+
+        set -l flake_target
+        if test "$target" = "all"
+            set flake_target "$flake_dir"
+        else if string match -q '*#*' -- "$target"
+            set flake_target "$target"
+        else
+            set flake_target "$flake_dir#$target"
+        end
+
+        if type -q nom
+            command deploy --no-progress $deploy_args "$flake_target" -- --log-format internal-json -v $nix_args 2>&1 | nom --json
+            return $pipestatus[1]
+        else if test (count $nix_args) -gt 0
+            command deploy $deploy_args "$flake_target" -- $nix_args
+            return $status
+        else
+            command deploy $deploy_args "$flake_target"
+            return $status
+        end
+      '';
+    };
   };
 }

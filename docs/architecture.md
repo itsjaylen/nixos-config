@@ -8,11 +8,11 @@ This repository uses a single flake (`flake.nix`) with a shared `mkHost` helper.
 
 ## 🏗️ Flake Entrypoint (`flake.nix`)
 
-`mkHost` wires up every host identically:
+`mkHost` wires up every host cleanly:
 
-- Applies `inputs.chaotic.nixosModules.default`
-- Imports `./modules/nixos` (all core, hardware, desktop, service, and profile modules)
+- Imports `./modules/nixos` (shared core, hardware, services, and server profile modules)
 - Imports `./hosts/<host>` (the thin host entrypoint)
+- On workstation hosts (`desktop`, `laptop`), also imports `./modules/nixos/profiles/workstation.nix` (which pulls in `inputs.chaotic.nixosModules.default`, `modules/nixos/desktop/`, and Home Manager) so headless servers don't evaluate desktop modules
 - Passes `specialArgs = { inherit self inputs username host; }`
 
 Custom packages in `pkgs/` are exposed via `packages.x86_64-linux` and injected into every host through the overlay in `modules/nixos/core/nix.nix`:

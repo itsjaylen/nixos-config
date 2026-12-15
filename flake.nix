@@ -147,7 +147,10 @@
       };
 
       mkHost =
-        host:
+        {
+          host,
+          workstation ? false,
+        }:
         nixpkgs.lib.nixosSystem {
           inherit system;
 
@@ -161,9 +164,11 @@
           };
 
           modules = [
-            inputs.chaotic.nixosModules.default
             ./modules/nixos
             ./hosts/${host}
+          ]
+          ++ nixpkgs.lib.optionals workstation [
+            ./modules/nixos/profiles/workstation.nix
           ];
         };
 
@@ -183,13 +188,16 @@
     {
       packages.${system} = import ./pkgs { inherit inputs pkgs; };
 
-      nixosConfigurations = nixpkgs.lib.genAttrs [
-        "desktop"
-        "laptop"
-        "server"
-        "k3s-agent"
-        "compute"
-      ] mkHost;
+      nixosConfigurations =
+        (nixpkgs.lib.genAttrs [
+          "desktop"
+          "laptop"
+        ] (host: mkHost { inherit host; workstation = true; }))
+        // (nixpkgs.lib.genAttrs [
+          "server"
+          "k3s-agent"
+          "compute"
+        ] (host: mkHost { inherit host; }));
 
       deploy.nodes = {
         server = mkDeployNode "server" "192.168.50.188";
@@ -197,7 +205,9 @@
         k3s-agent = mkDeployNode "k3s-agent" "192.168.50.239";
       };
 
-      checks.${system} = inputs.deploy-rs.lib.${system}.deployChecks self.deploy;
+      # Intentionally omitting `deployChecks self.deploy` from `checks.${system}`:
+      # deploy-rs runs `checks.${system}` before every single-host deploy, which
+      # otherwise evaluates and builds all 3 server closures on `deploy .#server`.
 
       formatter.${system} = pkgs.treefmt.withConfig {
         runtimeInputs = with pkgs; [

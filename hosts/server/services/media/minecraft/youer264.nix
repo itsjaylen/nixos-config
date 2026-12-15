@@ -14,20 +14,45 @@ let
     exec ${pkgs.jdk25_headless}/bin/java "$@" -jar ${lib.escapeShellArg jarPath} nogui
   '';
 
-  # Mods + plugins from packwiz.
-  # Update via /home/jaylen/youer264-pack/sync-pack.sh (commits, pushes, and updates packHash).
-  modpack = pkgs.fetchPackwizModpack {
-    url = "http://192.168.50.188:3000/itsjaylen/youer264-pack/raw/branch/main/pack.toml";
-    packHash = "sha256-7rRZjti58XH/WOs3+i+Pxi8TF2U19y6/VJDI8fSuIoM=";
+  # Helper for declarative mods, plugins, and datapacks.
+  # Accepts any `pkgs.fetchurl` arguments plus `enable ? true` to toggle entries cleanly.
+  mkEntry = args: {
+    enable = args.enable or true;
+    drv = pkgs.fetchurl (builtins.removeAttrs args [ "enable" ]);
   };
 
-  # Always provide a real mods/ directory even when the pack has no mods yet.
-  modsDir = pkgs.runCommand "youer264-mods" { } ''
-    mkdir -p "$out"
-    if [ -d "${modpack}/mods" ]; then
-      ln -s "${modpack}/mods/"* "$out/" 2>/dev/null || true
-    fi
-  '';
+  enabled = attrs: lib.mapAttrs (_: v: v.drv) (lib.filterAttrs (_: v: v.enable) attrs);
+
+  # Declarative NeoForge 26.4 mods (set `enable = false;` to disable without removing):
+  mods = {
+    # "example-mod.jar" = mkEntry {
+    #   enable = true;
+    #   url = "...";
+    #   sha512 = "...";
+    # };
+  };
+
+  # Declarative Paper/Bukkit plugins (set `enable = false;` to disable without removing):
+  plugins = {
+    "tcpshield.jar" = mkEntry {
+      enable = false;
+      url = "https://github.com/TCPShield/RealIP/releases/download/2.8.1/TCPShield-2.8.1.jar";
+      sha512 = "sha512-wB4COs8nDOBXyZJap5c8X4L2GcnXmcln+bIs/jTt4XJAY/ETU7FwzpsOfFbXnVEXM6SBf/NiJMRnKJ9MgTUzKw==";
+    };
+  };
+
+  # Declarative world datapacks (set `enable = false;` to disable without removing):
+  datapacks = {
+    # "example-datapack.zip" = mkEntry {
+    #   enable = true;
+    #   name = "example-datapack.zip"; # needed if URL has spaces or special characters
+    #   url = "...";
+    #   sha512 = "...";
+    # };
+  };
+
+  # Always provide a real mods/ directory even when `mods` has no enabled entries.
+  modsDir = pkgs.linkFarm "youer264-mods" (enabled mods);
 in
 {
   imports = [
@@ -37,32 +62,29 @@ in
   services.minecraft-servers.servers.youer264 = {
     enable = true;
     package = youer264Package;
-    jvmOpts = "-Xms4G -Xmx4G";
+    jvmOpts = "-Xms4G -Xmx8G";
 
     serverProperties = {
-      server-port = 25565;
+      server-port = 25566;
       motd = "Modded Youer 26.4...";
       enforce-secure-profile = false;
+      text-filtering-config = "";
       difficulty = "hard";
       render-distance = 25;
     };
 
-    # Mods: symlinked. Read-only is fine — NeoForge doesn't write into mods/.
     symlinks = {
       "mods" = "${modsDir}";
-    };
+    }
+    // lib.mapAttrs' (name: lib.nameValuePair "plugins/${name}") (enabled plugins)
+    // lib.mapAttrs' (name: lib.nameValuePair "world/datapacks/${name}") (enabled datapacks);
+  };
 
-    # Seed configs without clobbering live edits, and sync plugin jars cleanly
-    # (removing stale/upgraded plugin jars while preserving plugin data directories).
-    extraStartPre = ''
-      mkdir -p config plugins
-      if [ -d "${modpack}/config" ]; then
-        cp -rn --no-preserve=mode,ownership "${modpack}/config/"* config/ 2>/dev/null || true
-      fi
-      if [ -d "${modpack}/plugins" ]; then
-        rm -f plugins/*.jar
-        cp -f --no-preserve=mode,ownership "${modpack}/plugins/"*.jar plugins/ 2>/dev/null || true
-      fi
-    '';
+  systemd.services.minecraft-server-youer264 = {
+    startLimitIntervalSec = lib.mkForce 0;
+    serviceConfig = {
+      Restart = lib.mkForce "always";
+      RestartSec = "5s";
+    };
   };
 }

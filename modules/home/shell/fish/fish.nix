@@ -4,6 +4,12 @@ _:
   programs.fish = {
     enable = true;
 
+    shellInit = ''
+      if test -r /run/secrets/cloudflare_api_token
+          set -gx CLOUDFLARE_API_TOKEN (string trim < /run/secrets/cloudflare_api_token)
+      end
+    '';
+
     interactiveShellInit = ''
       # Added quotes around "green" so Fish sets the actual color string
       set -U fish_color_command "green"
