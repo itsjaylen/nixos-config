@@ -24,5 +24,6 @@
     nix-output-monitor # Processes output of Nix commands to show helpful and pretty information
     nixtract # A CLI tool to extract the graph of derivations from a Nix flake
     deploy-rs # Remote NixOS deployment tool with magic rollback
+    inputs.nix-minecraft.packages.${pkgs.stdenv.hostPlatform.system}.nix-modrinth-prefetch
   ];
 }

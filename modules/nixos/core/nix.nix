@@ -51,6 +51,8 @@
     flake = "/home/${username}/nixos-config";
   };
 
+  programs.tack.enable = true;
+
   environment.systemPackages = with pkgs; [
     wget
     git
