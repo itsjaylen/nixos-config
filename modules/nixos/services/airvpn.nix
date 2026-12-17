@@ -61,12 +61,15 @@ let
   netnsUp = pkgs.writeShellApplication {
     name = "airvpn-netns-up";
     runtimeInputs = with pkgs; [
+      bash
       coreutils
+      curl
       gawk
       getent
       iproute2
       nftables
       procps
+      util-linux
       wireguard-tools
     ];
     text = ''
@@ -222,6 +225,16 @@ let
       flush ruleset
 
       table inet airvpn_ns {
+        ${lib.optionalString (cfg.inboundForwards != [ ]) ''
+        chain prerouting {
+          type nat hook prerouting priority dstnat; policy accept;
+          ${lib.concatMapStringsSep "\n          " (
+            f:
+            ''iifname "$WG_IFACE" ${f.protocol} dport ${toString f.from} dnat ip to ''${HOST_IP4}:${toString f.to}''
+          ) cfg.inboundForwards}
+        }
+        ''}
+
         chain input {
           type filter hook input priority filter; policy drop;
           iifname "lo" accept
@@ -238,6 +251,10 @@ let
           ct state established,related accept
           iifname "$NS_VETH" oifname "$WG_IFACE" tcp flags syn tcp option maxseg size set rt mtu
           iifname "$NS_VETH" oifname "$WG_IFACE" accept
+          ${lib.concatMapStringsSep "\n          " (
+            f:
+            ''iifname "$WG_IFACE" oifname "$NS_VETH" ip daddr ''${HOST_IP4}/32 ${f.protocol} dport ${toString f.to} accept''
+          ) cfg.inboundForwards}
         }
 
         chain output {
@@ -254,17 +271,47 @@ let
         chain postrouting {
           type nat hook postrouting priority srcnat; policy accept;
           oifname "$WG_IFACE" masquerade
+          ${lib.concatMapStringsSep "\n          " (
+            f:
+            ''iifname "$WG_IFACE" oifname "$NS_VETH" ip daddr ''${HOST_IP4}/32 ${f.protocol} dport ${toString f.to} masquerade''
+          ) cfg.inboundForwards}
         }
       }
       EOF
+
+      # Record the live AirVPN public IPv4 for host services (e.g. Simple Voice Chat)
+      # so they don't rely on potentially stale DDNS caches after reconnects.
+      mkdir -p /run/airvpn
+      chmod 0755 /run/airvpn
+      exit_ip4="$(
+        ip netns exec "$NETNS" unshare --mount --propagation slave -- bash -c '
+          if [[ -d /run/nscd ]]; then
+            mount -t tmpfs -o mode=0000,size=1k tmpfs /run/nscd 2>/dev/null || true
+          fi
+          if [[ -S /run/systemd/resolve/io.systemd.Resolve ]]; then
+            mount --bind /dev/null /run/systemd/resolve/io.systemd.Resolve 2>/dev/null || true
+          fi
+          curl -4 -fsS --max-time 6 https://ifconfig.co/ip 2>/dev/null \
+            || curl -4 -fsS --max-time 6 https://ip.me 2>/dev/null \
+            || true
+        ' | tr -d '[:space:]' || true
+      )"
+      if [[ "$exit_ip4" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        printf '%s\n' "$exit_ip4" > /run/airvpn/exit-ip4
+        chmod 0644 /run/airvpn/exit-ip4
+      fi
     '';
   };
 
   netnsDown = pkgs.writeShellApplication {
     name = "airvpn-netns-down";
-    runtimeInputs = with pkgs; [ iproute2 ];
+    runtimeInputs = with pkgs; [
+      coreutils
+      iproute2
+    ];
     text = ''
       set -euo pipefail
+      rm -f /run/airvpn/exit-ip4
       ip link del ${lib.escapeShellArg ns.hostVeth} 2>/dev/null || true
       ip netns del ${lib.escapeShellArg ns.namespace} 2>/dev/null || true
     '';
@@ -894,6 +941,13 @@ let
           ${lib.optionalString (cfg.forwardedPorts != [ ]) ''
             echo "Forwarded ports:             ${lib.concatMapStringsSep ", " toString cfg.forwardedPorts}"
           ''}
+          ${lib.optionalString (cfg.inboundForwards != [ ]) ''
+            echo "Inbound host forwards:       ${
+              lib.concatMapStringsSep ", " (
+                f: "${f.protocol}/${toString f.from}->${ns.hostIp4}:${toString f.to}"
+              ) cfg.inboundForwards
+            }"
+          ''}
           if [[ "$ns_state" == "active" ]]; then
             echo ""
             /run/wrappers/bin/sudo ${pkgs.iproute2}/bin/ip netns exec "$NETNS" ${pkgs.wireguard-tools}/bin/wg show "$WG_IFACE"
@@ -1134,6 +1188,44 @@ in
       default = [ ];
       example = [ 25123 ];
       description = "AirVPN forwarded ports (TCP and UDP) allowed inbound from the WireGuard interface into the isolated namespace.";
+    };
+
+    inboundForwards = lib.mkOption {
+      type = lib.types.listOf (
+        lib.types.submodule (
+          { config, ... }:
+          {
+            options = {
+              from = lib.mkOption {
+                type = lib.types.port;
+                description = "Public AirVPN forwarded port arriving on the WireGuard interface.";
+              };
+              to = lib.mkOption {
+                type = lib.types.port;
+                default = config.from;
+                description = "Target port on the host (reached via `confinement.hostIp4`).";
+              };
+              protocol = lib.mkOption {
+                type = lib.types.enum [
+                  "tcp"
+                  "udp"
+                ];
+                default = "udp";
+                description = "Transport protocol to forward from AirVPN to the host.";
+              };
+            };
+          }
+        )
+      );
+      default = [ ];
+      example = [
+        {
+          from = 16187;
+          to = 24454;
+          protocol = "udp";
+        }
+      ];
+      description = "Forward inbound AirVPN ports from WireGuard directly to host services over the veth bridge via kernel nftables DNAT+SNAT without exposing the port on the host WAN/LAN.";
     };
 
     confinement = {

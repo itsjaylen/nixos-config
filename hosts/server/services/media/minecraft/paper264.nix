@@ -12,6 +12,7 @@
       white-list = false;
       enforce-whitelist = false;
       enforce-secure-profile = false;
+      
       text-filtering-config = "";
       difficulty = "hard";
       render-distance = 25;
@@ -50,6 +51,22 @@
         url = "https://cdn.modrinth.com/data/82uI0waE/versions/MysVJQn4/mob-heads-v5.6.0-paper.jar";
         sha512 = "a6c497d70972b673e804a5589179520438a00ca3673548c99b5adfc0fd85d579f7eb28d1ac92c84b4a3973e98b3850f30b28ee57e645afac6f3847bcd73b887d";
       };
+      "plugins/voicechat.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/9eGKb6K1/versions/D1HSyonS/voicechat-bukkit-2.6.28.jar";
+        sha512 = "bda63475d160b985beff48593efe4cb24d156109785a58abd91983e850f237e0283ffb9c122be73cef770787ee50065b06442b15381c3d83c9d2e1a2aa6d86e4";
+      };
+      "plugins/silktouchspawnerz.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/sIH0YA3R/versions/308Z9BrF/SilkTouchSpawnerZ-1.2.jar";
+        sha512 = "50c20a093c0b137eff5689a6fc73a5f2c13330dfed0c712b2dbdde46e4d980632a72961e6e1be33497579b30a2d2792b863118985472b5d583d27ec23caeb84b";
+      };
+      "plugins/sleep.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/WTzuSu8P/versions/GRcU1E2f/sleep-v4.5.2-paper.jar";
+        sha512 = "4e96f3a0f5f6a6b5ed50dca33777cc73aac3a7c26d7f34962b2036c7794df755f803240423cb818ff47c255228e717510ffb8fcf32b1a0b9a296f51e5e5ba4e5";
+      };
+      "plugins/imageframe.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/6krhHOy4/ImageFrame-2026.1.6.0.jar";
+        sha512 = "ac4ff0eba72ebdfcf4fa93a4075a97071cb3d2201d60a441d5baa71d073aa27d247fc1a4c4b6d9422a9039a8f1b5a9c16b1e84418cfb03c17082987159714520";
+      };
       "world/datapacks/blazeandcaves-advancements-pack.zip" = pkgs.fetchurl {
         name = "blazeandcaves-advancements-pack-1.22.zip";
         url = "https://cdn.modrinth.com/data/VoVJ47kN/versions/99e3p9b2/BlazeandCave%27s%20Advancements%20Pack%201.22.zip";
@@ -65,9 +82,46 @@
         sha512 = "1581b1be5dff88b57e901728a0ea327987f87ee37728508f9bce275500f8d78e38b6863a5e14705774027050a33f61211e071286ae73367d2cd1ff2d421eb484";
       };
     };
+
+    # Configure Simple Voice Chat to advertise the server's live AirVPN IPv4 exit
+    # (/run/airvpn/exit-ip4 written by airvpn-netns-up -> host 10.200.200.1:24454 via
+    # airvpn netns DNAT) so the home IP is never exposed, dual-stack clients always
+    # connect over IPv4, and pool rotations never hit stale DDNS caches.
+    extraStartPre = ''
+      mkdir -p plugins/voicechat
+      cfg="plugins/voicechat/voicechat-server.properties"
+      voice_ip=""
+      if [ -r /run/airvpn/exit-ip4 ]; then
+        voice_ip="$(tr -d '[:space:]' < /run/airvpn/exit-ip4 || true)"
+      fi
+      if [ -z "$voice_ip" ]; then
+        voice_ip="$(${pkgs.glibc.bin}/bin/getent ahostsv4 udpvoice.airdns.org 2>/dev/null | head -n1 | cut -d' ' -f1 || true)"
+      fi
+      voice_host="''${voice_ip:+''${voice_ip}:16187}"
+      voice_host="''${voice_host:-udpvoice.airdns.org:16187}"
+      if [ ! -f "$cfg" ]; then
+        cat > "$cfg" <<EOF
+      port=24454
+      bind_address=
+      voice_host=$voice_host
+      EOF
+      else
+        if grep -q '^port=' "$cfg"; then
+          sed -i 's|^port=.*|port=24454|' "$cfg"
+        else
+          echo 'port=24454' >> "$cfg"
+        fi
+        if grep -q '^voice_host=' "$cfg"; then
+          sed -i "s|^voice_host=.*|voice_host=$voice_host|" "$cfg"
+        else
+          echo "voice_host=$voice_host" >> "$cfg"
+        fi
+      fi
+    '';
   };
 
   systemd.services.minecraft-server-paper264 = {
+    after = [ "airvpn-netns.service" ];
     startLimitIntervalSec = lib.mkForce 0;
     serviceConfig = {
       Restart = lib.mkForce "always";

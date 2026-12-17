@@ -6,12 +6,12 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "11b9cf58693bd170ba52d0f7d85fac1e5908307f",
-    "narHash": "sha256-d1BwTvIYiKL31RN4Us8J5LMQzuBpiXR5/m1YEpGEEf8=",
-    "lastModified": 1797066900,
+    "rev": "a7fd80ac28d776cc74469099e218c4595cc6b0da",
+    "narHash": "sha256-kkkHO/zPEG1hWZNTrG14/hRWtE71jQVaBN4SXbM5w8E=",
+    "lastModified": 1797446700,
     "archive": {
-      "hash": "sha256-V9x7W9MYaFlybC/YyRfUlsjm83hkcPiJeY3nqio85JY=",
-      "outHash": "sha256-VanEe5agPvLdcwIiY8uDyzG0vvV8ha3ouIVch3F+ngw="
+      "hash": "sha256-Mu6YIJstdp7z5soWKzxsHzAfjbVF+qdec6gqDovzAdU=",
+      "outHash": "sha256-7xlIZ1CtDUtehc0L0QeVLy64oKvSgblkmdUiNu/u5gM="
     },
     "public": true
   }

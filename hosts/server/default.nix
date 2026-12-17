@@ -52,6 +52,14 @@
         ipv6Address = null;
         fullTunnel.enable = false; # Keep server host traffic untouched
         forwardedPorts = [ ]; # AirVPN forwarded ports for public-facing confined services
+        inboundForwards = [
+          {
+            # Simple Voice Chat (Paper 26.4): udpvoice.airdns.org:16187 -> host UDP 24454
+            from = 16187;
+            to = 24454;
+            protocol = "udp";
+          }
+        ];
         confinement = {
           services = [ ]; # Systemd services to lock inside the AirVPN namespace
           ociContainers = [ ]; # Podman OCI containers to lock inside the AirVPN namespace

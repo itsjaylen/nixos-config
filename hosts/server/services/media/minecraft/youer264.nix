@@ -58,6 +58,10 @@ let
       url = "https://cdn.modrinth.com/data/uDdZAVls/versions/hALUURBn/AuraSkills-2.4.1.jar";
       sha512 = "de7faa77740ef6518c7d13f09f9ae68c27cb8cd3d1675982daf455a4af08ed556f3acf55d229e1ea9ebef3bc19e153e001e1aa32346f08f3ad366631e5921379";
     };
+    "imageframe.jar" = mkEntry {
+      url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/6krhHOy4/ImageFrame-2026.1.6.0.jar";
+      sha512 = "ac4ff0eba72ebdfcf4fa93a4075a97071cb3d2201d60a441d5baa71d073aa27d247fc1a4c4b6d9422a9039a8f1b5a9c16b1e84418cfb03c17082987159714520";
+    };
     # Paper plugin wrappers for Jodek's packs register AdventureComponent-titled
     # embedded datapacks, which crashes Youer's NeoForge ResourcePackLoader before
     # CraftRegistry initializes; use the datapack .zips below instead.
@@ -82,6 +86,10 @@ let
     "mob-heads.zip" = mkEntry {
       url = "https://cdn.modrinth.com/data/82uI0waE/versions/h0pMis7G/mob-heads-v5.6.0.zip";
       sha512 = "ba84be35bbcc24a4890fea02e7b62f6895836fde1c90a259cff0e892a5c82142b3a72aeeeb8d2bd37481f35f1d97b5ec3f07878c7260c8e7a0545cb9df1deafe";
+    };
+    "sleep.zip" = mkEntry {
+      url = "https://cdn.modrinth.com/data/WTzuSu8P/versions/VLuNTtf8/sleep-v4.5.2.zip";
+      sha512 = "0fd0a663bcd0d3ecf94e0eb0559edc39a6b2f4156d05fe0fd2c6b95ece9a7bd513f3c858118a49d41a557f1b7510ba6b8ebd3aaf463980c62c06da9cf5303400";
     };
     "blazeandcaves-advancements-pack.zip" = mkEntry {
       name = "blazeandcaves-advancements-pack-1.22.zip";
