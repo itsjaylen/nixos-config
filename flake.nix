@@ -79,6 +79,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    twitch-event-listener = {
+      url = "git+https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     ingestgo = {
       url = "git+http://192.168.50.188:3000/itsjaylen/ingestgo.git?ref=v2";
       inputs.nixpkgs.follows = "nixpkgs";

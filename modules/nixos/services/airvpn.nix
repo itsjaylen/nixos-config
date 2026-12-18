@@ -112,11 +112,17 @@ let
         else
           EP_IP=""
           EP_IP6=""
-          for _ in 1 2 3; do
+          for _ in 1 2 3 4 5; do
             EP_IP="$(getent ahostsv4 "$EP_HOST" | awk 'NR==1 { print $1 }' || true)"
             [[ -n "$EP_IP" ]] && break
-            EP_IP6="$(getent ahostsv6 "$EP_HOST" | awk 'NR==1 { print $1 }' || true)"
-            [[ -n "$EP_IP6" ]] && break
+            raw_v6="$(getent ahostsv6 "$EP_HOST" | awk 'NR==1 { print $1 }' || true)"
+            if [[ "$raw_v6" =~ ^::ffff:([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              EP_IP="''${BASH_REMATCH[1]}"
+              break
+            elif [[ -n "$raw_v6" ]]; then
+              EP_IP6="$raw_v6"
+              break
+            fi
             sleep 2
           done
           if [[ -n "$EP_IP" ]]; then

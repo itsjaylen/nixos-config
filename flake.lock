@@ -93,11 +93,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797442796,
-        "narHash": "sha256-OQBH/nreLAL/YwO3zz3xxF2KZMHXGa2u7hvqoZcbPak=",
+        "lastModified": 1797521523,
+        "narHash": "sha256-pj/jIBoEg/phSJ/4GZpKjJKWTGVq4QNjlBM0vR4fJ2o=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "4ed9408a13e986b14298fde73cbbb349a609e740",
+        "rev": "48d3d73004276a8eaf66803190eb0d3cb5402b6d",
         "type": "github"
       },
       "original": {
@@ -735,11 +735,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1797362221,
-        "narHash": "sha256-oHlr8COT+VCntILhMZyMuen7vYheawMZ8nCAgCbx5Mw=",
+        "lastModified": 1797485472,
+        "narHash": "sha256-ngNHhfqsNKIMm0EWvp92P6QMStLfl+N3Kqqcqv30j5I=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "1e76a1bde26cf375a9cf94550026cc8175d816b7",
+        "rev": "8e3f76ea0c3706cdaef792c7056467e564e637e6",
         "type": "github"
       },
       "original": {
@@ -842,11 +842,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1797333387,
-        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
@@ -933,11 +933,11 @@
     "ogkm-experimental": {
       "flake": false,
       "locked": {
-        "lastModified": 1797412439,
-        "narHash": "sha256-ercESniCwCogBpDpry7RTlNRYfIHkXMCYo3tGv7fHpY=",
+        "lastModified": 1797534077,
+        "narHash": "sha256-Dd+SdWyP/KPcsv7SUDSK/vK+GLEvodvD9Bfh/DzfShg=",
         "owner": "kakra",
         "repo": "ogkm-experimental",
-        "rev": "f78859efc8a5d9ef185da08c40137440771e3cb3",
+        "rev": "b0a16c8e06d39cfa4f9ad7f1aac863d2e2af165a",
         "type": "github"
       },
       "original": {
@@ -987,11 +987,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1797464436,
-        "narHash": "sha256-tpwO+6ndXDfEvZPSF/aArCPxHGiLSSfPiDOXI7dH9ak=",
+        "lastModified": 1797545056,
+        "narHash": "sha256-FeRcFET5SyDYXP99xejvP00U/bN3lCXLpd9JJyM0jPk=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "7e7f1f5067f094b68bf6fc23f6a53e7504cd12ee",
+        "rev": "5a9e4a3160c8aab1c3d54b7fbdc35d2056c0085d",
         "type": "github"
       },
       "original": {
@@ -1031,6 +1031,7 @@
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
         "superfile": "superfile",
+        "twitch-event-listener": "twitch-event-listener",
         "umbriel": "umbriel",
         "winchain": "winchain",
         "zen-browser": "zen-browser"
@@ -1336,17 +1337,37 @@
         "type": "github"
       }
     },
+    "twitch-event-listener": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797548791,
+        "narHash": "sha256-umneDTHt5bpvD5ESrogrSiXdfqk38sRyVK9ehHDif/I=",
+        "ref": "refs/heads/main",
+        "rev": "6aa00afac95d9c8d7c406813ea59e90688172948",
+        "revCount": 12,
+        "type": "git",
+        "url": "https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git"
+      }
+    },
     "umbriel": {
       "inputs": {
         "nixpkgs": "nixpkgs_8",
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {
-        "lastModified": 1797387490,
-        "narHash": "sha256-T5E6qexKamhDbnWgOfN/QK9RQA8lyuYC2ySdnDNzZLM=",
+        "lastModified": 1797547094,
+        "narHash": "sha256-zK5ihmWFFV0MiFTpEXQLBdk7Wg+SGf5ZDIwsMrK7pCw=",
         "owner": "noctalia-dev",
         "repo": "umbriel",
-        "rev": "cb1073bddc9d0f3043e954751c61514d3534ce17",
+        "rev": "66c1451e889dcb0d4dc68a54c80c055d3d9871cf",
         "type": "github"
       },
       "original": {

@@ -348,3 +348,32 @@ spec:
         - name: aiostreams-external
           port: 3233
   tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: twitch-event-listener-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 8026
+      targetPort: 8026
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: twitch-event-listener
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`twitch.arpa`)
+      kind: Rule
+      services:
+        - name: twitch-event-listener-external
+          port: 8026
+  tls: {}

@@ -444,6 +444,11 @@ data:
                   query: ClickHouseMetrics_TCPConnection
                   format:
                     type: number
+        - Twitch Event Listener:
+            icon: twitch.png
+            href: https://twitch.arpa
+            description: Twitch chat gift & event analytics
+            siteMonitor: http://192.168.50.188:8026/healthz
 
     - Monitoring & Gaming:
         - Grafana:

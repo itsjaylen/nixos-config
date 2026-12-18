@@ -43,12 +43,12 @@ let
       sha512 = "sha512-Wi/WK8in2hdxwNzkhp7A0/IbrZDo5iHbFJFXcznJ0mJqehSbiew6xnXYhYnrljSkr04Bs8WAkBOYQ3jWF101MA==";
     };
     "viaversion.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/e0mLzqqD/ViaVersion-5.13.1-SNAPSHOT.jar";
-      sha512 = "e5dcd8c201a3e50c8dd7a53ed28ad835da963712b734a93f30a74cf45785fe77cc982000165b74d32846d5dc838124e8955fe494a5ffd42479018e1a67a8f0dd";
+      url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/a5p10gdt/ViaVersion-5.13.3-SNAPSHOT.jar";
+      sha512 = "809703a86d56b088bbe3b131a38bee714fa8766d36ebaf741c1f70c0447ebbf12dc7ce958d32601255580016df7b7788f3aadaf132159881d7acf9f61196d12a";
     };
     "viabackwards.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/LXAcsvtV/ViaBackwards-5.13.0.jar";
-      sha512 = "d4eafb0f69c1d342dc88b56779526faf92c0873ed801b5d87f342d62eab3eecf81c4e658650a9ddd61e2854a0f8480675b1b7c7ca70d66e145fb7addb8a269d8";
+      url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/dEwi3U1a/ViaBackwards-5.13.2.jar";
+      sha512 = "6ac2e023ece0e9b2d4a5400fe2ca48a899a5049b5a446e2bdcc0b4e3b9d5f7167b47e546f5ca755e54dbb3ae1265ecf85f75350c5da915bd7ff38fde3749c33b";
     };
     "all-in-one-veinminer.jar" = mkEntry {
       url = "https://cdn.modrinth.com/data/nUay74Bn/versions/NbJBoTI7/all-in-one-veinminer-treefeller-1.1.8.1.jar";
@@ -105,6 +105,11 @@ let
       url = "https://cdn.modrinth.com/data/7OgRKPcG/versions/PIEajLd4/furnicraft-v7.8.zip";
       sha512 = "1581b1be5dff88b57e901728a0ea327987f87ee37728508f9bce275500f8d78e38b6863a5e14705774027050a33f61211e071286ae73367d2cd1ff2d421eb484";
     };
+    "guns-plus-plus.zip" = mkEntry {
+      enable = false;
+      url = "https://cdn.modrinth.com/data/kdch0Jxf/versions/I5EzZYoR/guns26-4v0-dp.zip";
+      sha512 = "bc1b78995c75b548f618a68c3af6d75e27cebcb0a139e8d174b1b577d7487e46f0072fb98ed63fbd9d218cb2a6af85367896c3c57230768eb736a25d19679591";
+    };
   };
 
   # Always provide a real mods/ directory even when `mods` has no enabled entries.
@@ -129,6 +134,10 @@ in
       text-filtering-config = "";
       difficulty = "hard";
       render-distance = 25;
+      # Guns++ resource pack (re-enable alongside datapacks."guns-plus-plus.zip")
+      # resource-pack = "https://cdn.modrinth.com/data/kdch0Jxf/versions/I5EzZYoR/guns26-4v0-rp.zip";
+      # resource-pack-sha1 = "bc0cfb25b542a348c1aade3840fcef9c0c05c0b9";
+      # require-resource-pack = false;
     };
 
     symlinks = {

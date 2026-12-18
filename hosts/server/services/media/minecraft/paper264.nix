@@ -3,19 +3,29 @@
 {
   services.minecraft-servers.servers.paper264 = {
     enable = true;
-    package = pkgs.paperServers.paper-26_4;
+    package = pkgs.paperServers.paper-26_4.overrideAttrs {
+      version = "26.4.1-build.73";
+      src = pkgs.fetchurl {
+        url = "https://fill-data.papermc.io/v1/objects/bf262fac68364d9cbbec6d89773d444a984867150084dcd3fd9727e279d8ed2c/paper-26.4.1-73.jar";
+        sha256 = "bf262fac68364d9cbbec6d89773d444a984867150084dcd3fd9727e279d8ed2c";
+      };
+    };
     jvmOpts = "-Xms4G -Xmx8G";
 
     serverProperties = {
       server-port = 25565;
-      motd = "Paper 26.4";
+      motd = "Paper 26.4.1";
       white-list = false;
       enforce-whitelist = false;
       enforce-secure-profile = false;
-      
+
       text-filtering-config = "";
       difficulty = "hard";
       render-distance = 25;
+      # Guns++ resource pack (re-enable alongside world/datapacks/guns-plus-plus.zip)
+      # resource-pack = "https://cdn.modrinth.com/data/kdch0Jxf/versions/I5EzZYoR/guns26-4v0-rp.zip";
+      # resource-pack-sha1 = "bc0cfb25b542a348c1aade3840fcef9c0c05c0b9";
+      # require-resource-pack = false;
     };
 
     symlinks = {
@@ -23,17 +33,17 @@
         url = "https://github.com/TCPShield/RealIP/releases/download/2.8.1/TCPShield-2.8.1.jar";
         sha512 = "sha512-wB4COs8nDOBXyZJap5c8X4L2GcnXmcln+bIs/jTt4XJAY/ETU7FwzpsOfFbXnVEXM6SBf/NiJMRnKJ9MgTUzKw==";
       };
-      "plugins/nochatreports.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/XRJBgd3p/versions/4f2MN2uC/NoChatReports-2.7.9.jar";
-        sha512 = "sha512-Wi/WK8in2hdxwNzkhp7A0/IbrZDo5iHbFJFXcznJ0mJqehSbiew6xnXYhYnrljSkr04Bs8WAkBOYQ3jWF101MA==";
+      "plugins/freedomchat.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/MubyTbnA/versions/aZLwxxrt/FreedomChat-Paper-1.7.12.jar";
+        sha512 = "8a44793d508e3c5c4210a621357b5474babc47aa19dcb7872d5f41d4a8cc99f3d7a92613921851ea27c16541f1ca0c2bf3a87016701ad9705c43b164cfd3f19b";
       };
       "plugins/viaversion.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/e0mLzqqD/ViaVersion-5.13.1-SNAPSHOT.jar";
-        sha512 = "e5dcd8c201a3e50c8dd7a53ed28ad835da963712b734a93f30a74cf45785fe77cc982000165b74d32846d5dc838124e8955fe494a5ffd42479018e1a67a8f0dd";
+        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/a5p10gdt/ViaVersion-5.13.3-SNAPSHOT.jar";
+        sha512 = "809703a86d56b088bbe3b131a38bee714fa8766d36ebaf741c1f70c0447ebbf12dc7ce958d32601255580016df7b7788f3aadaf132159881d7acf9f61196d12a";
       };
       "plugins/viabackwards.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/LXAcsvtV/ViaBackwards-5.13.0.jar";
-        sha512 = "d4eafb0f69c1d342dc88b56779526faf92c0873ed801b5d87f342d62eab3eecf81c4e658650a9ddd61e2854a0f8480675b1b7c7ca70d66e145fb7addb8a269d8";
+        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/dEwi3U1a/ViaBackwards-5.13.2.jar";
+        sha512 = "6ac2e023ece0e9b2d4a5400fe2ca48a899a5049b5a446e2bdcc0b4e3b9d5f7167b47e546f5ca755e54dbb3ae1265ecf85f75350c5da915bd7ff38fde3749c33b";
       };
       "plugins/all-in-one-veinminer.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/nUay74Bn/versions/NbJBoTI7/all-in-one-veinminer-treefeller-1.1.8.1.jar";
@@ -64,8 +74,8 @@
         sha512 = "4e96f3a0f5f6a6b5ed50dca33777cc73aac3a7c26d7f34962b2036c7794df755f803240423cb818ff47c255228e717510ffb8fcf32b1a0b9a296f51e5e5ba4e5";
       };
       "plugins/imageframe.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/6krhHOy4/ImageFrame-2026.1.6.0.jar";
-        sha512 = "ac4ff0eba72ebdfcf4fa93a4075a97071cb3d2201d60a441d5baa71d073aa27d247fc1a4c4b6d9422a9039a8f1b5a9c16b1e84418cfb03c17082987159714520";
+        url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/mrtB9T1R/ImageFrame-2026.1.7.0.jar";
+        sha512 = "64df8e91d359b9ade4dc2342d201a49afaf0c47a440eba6c4cab59172c768ca79d724d65c9357e10b45a55281f7b714585a9821e57c733c2f173d42c27809601";
       };
       "world/datapacks/blazeandcaves-advancements-pack.zip" = pkgs.fetchurl {
         name = "blazeandcaves-advancements-pack-1.22.zip";
@@ -81,6 +91,10 @@
         url = "https://cdn.modrinth.com/data/7OgRKPcG/versions/PIEajLd4/furnicraft-v7.8.zip";
         sha512 = "1581b1be5dff88b57e901728a0ea327987f87ee37728508f9bce275500f8d78e38b6863a5e14705774027050a33f61211e071286ae73367d2cd1ff2d421eb484";
       };
+      # "world/datapacks/guns-plus-plus.zip" = pkgs.fetchurl {
+      #   url = "https://cdn.modrinth.com/data/kdch0Jxf/versions/I5EzZYoR/guns26-4v0-dp.zip";
+      #   sha512 = "bc1b78995c75b548f618a68c3af6d75e27cebcb0a139e8d174b1b577d7487e46f0072fb98ed63fbd9d218cb2a6af85367896c3c57230768eb736a25d19679591";
+      # };
     };
 
     # Configure Simple Voice Chat to advertise the server's live AirVPN IPv4 exit
@@ -95,7 +109,7 @@
         voice_ip="$(tr -d '[:space:]' < /run/airvpn/exit-ip4 || true)"
       fi
       if [ -z "$voice_ip" ]; then
-        voice_ip="$(${pkgs.glibc.bin}/bin/getent ahostsv4 udpvoice.airdns.org 2>/dev/null | head -n1 | cut -d' ' -f1 || true)"
+        voice_ip="$(${pkgs.getent}/bin/getent ahostsv4 udpvoice.airdns.org 2>/dev/null | sed -n '1s/[[:space:]].*//p' || true)"
       fi
       voice_host="''${voice_ip:+''${voice_ip}:16187}"
       voice_host="''${voice_host:-udpvoice.airdns.org:16187}"
