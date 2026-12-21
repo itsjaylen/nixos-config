@@ -8,7 +8,6 @@
     ./gaming.nix
     ./home-manager.nix
     ./programs.nix
-    ./torrent.nix
     ./virtualization.nix
     ./wayland.nix
   ];

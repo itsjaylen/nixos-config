@@ -38,7 +38,7 @@
 
     initLua = ''
       require("full-border"):setup({
-        type = ui.Border.ROUNDED,
+        set = "rounded",
       })
 
       require("git"):setup()
@@ -108,6 +108,11 @@
           }
         ];
         edit = [
+          {
+            run = "hx %s";
+            block = true;
+            desc = "Helix";
+          }
           {
             run = "kate %s";
             orphan = true;
@@ -309,8 +314,8 @@
         }
         {
           on = "E";
-          run = ''shell "nvim %s" --block'';
-          desc = "Edit hovered/selected file in Neovim";
+          run = ''shell "hx %s" --block'';
+          desc = "Edit hovered/selected file in Helix";
         }
         {
           on = [

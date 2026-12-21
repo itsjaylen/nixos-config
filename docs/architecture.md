@@ -72,7 +72,6 @@ Always enabled across all hosts:
 | `custom.desktop.fonts.enable` | `fonts.nix` | Maple Mono, Public Sans, Noto, JetBrains Mono Nerd Font |
 | `custom.desktop.gaming.enable` | `gaming.nix` | Millennium Steam, Proton-GE, Gamescope, GameMode |
 | `custom.desktop.programs.enable` | `programs.nix` | `dconf`, GnuPG agent, AppImage, `nix-ld`, `gvfs`, `udisks2`, `nm-applet` |
-| `custom.desktop.torrent.enable` | `torrent.nix` | qBittorrent bound to `CloudflareWARP` + `workstation.yaml` secret |
 | `custom.desktop.virtualization.enable` | `virtualization.nix` | Docker, libvirt/QEMU/KVM + `swtpm`, `virt-manager`, SPICE |
 | `custom.desktop.wayland.enable` | `wayland.nix` | Niri, XWayland, Hyprland/GTK portals, `niri-session-manager` |
 
@@ -90,7 +89,7 @@ Always enabled across all hosts:
 
 ### 🎭 Profiles (`modules/nixos/profiles/`)
 
-- **`custom.profiles.workstation.enable`**: Enables the full Niri desktop stack, audio, fonts, Bluetooth, Piper, KWallet, gaming, virtualization, torrent, Syncthing, Home Manager, and defaults to `linuxPackages_cachyos-gcc`.
+- **`custom.profiles.workstation.enable`**: Enables the full Niri desktop stack, audio, fonts, Bluetooth, Piper, KWallet, gaming, virtualization, Syncthing, Home Manager, and defaults to `linuxPackages_cachyos-gcc`.
 - **`custom.profiles.server.enable`**: Headless server defaults — `linuxPackages_latest`, `/tmp` on disk (`tmpOnTmpfs = false`), SSH authorized key, systemd linger, Prometheus `node_exporter` on `0.0.0.0:9100` (with firewall open), HTTP/HTTPS firewall ports (`80`, `443`), and server CLI tools (`tmux`, `jq`, `htop`, `btop`, `fastfetch`, `fluxcd`).
 
 ---

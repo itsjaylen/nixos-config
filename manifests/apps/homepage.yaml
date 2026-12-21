@@ -449,6 +449,11 @@ data:
             href: https://twitch.arpa
             description: Twitch chat gift & event analytics
             siteMonitor: http://192.168.50.188:8026/healthz
+        - qBittorrent:
+            icon: qbittorrent.png
+            href: https://qbit.arpa
+            description: AirVPN-confined torrent client (/srv/files/torrents)
+            siteMonitor: http://192.168.50.188:8090
 
     - Monitoring & Gaming:
         - Grafana:

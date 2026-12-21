@@ -1,13 +1,43 @@
 { lib, pkgs, ... }:
 
+let
+  # Built from PlayPro/CoreProtect master (which includes Bukkit_v26_4) with
+  # LATEST_VERSION bumped from 26.4 -> 26.4.1 until CoreProtect CE 25.1 drops.
+  coreprotect = (pkgs.maven.override { jdk_headless = pkgs.jdk25_headless; }).buildMavenPackage {
+    pname = "coreprotect";
+    version = "25.0-unstable-2026-12-12";
+
+    src = pkgs.fetchFromGitHub {
+      owner = "PlayPro";
+      repo = "CoreProtect";
+      rev = "e633334b8022e68426ff61bab96ac8083d11676d";
+      hash = "sha256-pu9qj0bdeCHOph0XivDLMcLavzSjvZhsgZqyOuE8Ybw=";
+    };
+
+    mvnHash = "sha256-Q2rTJg1GXyvtNh/6YYvNE3zBEHtqyEI7BKn4XGB3gbY=";
+    mvnParameters = "-Dproject.branch=development -DskipTests=true -Dmaven.test.skip=true";
+    doCheck = false;
+
+    postPatch = ''
+      substituteInPlace src/main/java/net/coreprotect/config/ConfigHandler.java \
+        --replace-fail 'LATEST_VERSION = "26.4";' 'LATEST_VERSION = "26.4.1";'
+    '';
+
+    installPhase = ''
+      runHook preInstall
+      install -Dm644 target/CoreProtect-*.jar "$out/share/coreprotect.jar"
+      runHook postInstall
+    '';
+  };
+in
 {
   services.minecraft-servers.servers.paper264 = {
     enable = true;
     package = pkgs.paperServers.paper-26_4.overrideAttrs {
-      version = "26.4.1-build.73";
+      version = "26.4.1-build.74";
       src = pkgs.fetchurl {
-        url = "https://fill-data.papermc.io/v1/objects/bf262fac68364d9cbbec6d89773d444a984867150084dcd3fd9727e279d8ed2c/paper-26.4.1-73.jar";
-        sha256 = "bf262fac68364d9cbbec6d89773d444a984867150084dcd3fd9727e279d8ed2c";
+        url = "https://fill-data.papermc.io/v1/objects/16e96b4a96285f31023711bed2bbe7edf9e856b6e87c70aa78edfbc8b93d237b/paper-26.4.1-74.jar";
+        sha256 = "16e96b4a96285f31023711bed2bbe7edf9e856b6e87c70aa78edfbc8b93d237b";
       };
     };
     jvmOpts = "-Xms4G -Xmx8G";
@@ -38,8 +68,8 @@
         sha512 = "8a44793d508e3c5c4210a621357b5474babc47aa19dcb7872d5f41d4a8cc99f3d7a92613921851ea27c16541f1ca0c2bf3a87016701ad9705c43b164cfd3f19b";
       };
       "plugins/viaversion.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/a5p10gdt/ViaVersion-5.13.3-SNAPSHOT.jar";
-        sha512 = "809703a86d56b088bbe3b131a38bee714fa8766d36ebaf741c1f70c0447ebbf12dc7ce958d32601255580016df7b7788f3aadaf132159881d7acf9f61196d12a";
+        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/aVsrHTI7/ViaVersion-5.13.3-SNAPSHOT.jar";
+        sha512 = "47195a777f1e7cd2bf54a1ca68a4b3b3176e01b67cf2f9be1b72d71a4917b495dbf31ce62a5c414e704481094a495d59af88099713abf7bb7b695341badc1043";
       };
       "plugins/viabackwards.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/dEwi3U1a/ViaBackwards-5.13.2.jar";
@@ -50,16 +80,16 @@
         sha512 = "004fe8b0c4a4affc945cb8def30d1329fd6dd0add18d136b34419989cffc18cfb2a2ae6fa45ead093488d71a37c44b6581308d6c107aa77bf67d4c9124874b29";
       };
       "plugins/auraskills.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/uDdZAVls/versions/hALUURBn/AuraSkills-2.4.1.jar";
-        sha512 = "de7faa77740ef6518c7d13f09f9ae68c27cb8cd3d1675982daf455a4af08ed556f3acf55d229e1ea9ebef3bc19e153e001e1aa32346f08f3ad366631e5921379";
+        url = "https://cdn.modrinth.com/data/uDdZAVls/versions/SBBKhB53/AuraSkills-2.4.2.jar";
+        sha512 = "378671a5529b8a294aa000291b5004e3e31af6da4738b6fb0f377e1cf1d13f687082758afc8ea66595a406b43f907aa0073027c671a3e6ca510d00961dec2e41";
       };
       "plugins/lib-5555ff.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/eXu2I7pp/lib-5555ff-v1.4.1-paper.jar";
-        sha512 = "a8a235447c21aab94018150d7386373809765719fdb5137f26f3b4947e98af9fe78f8a4aacbbd55c35b4d194e926575467b85468a41d393451e2907608b92f11";
+        url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/tncU28we/lib-5555ff-v1.4.2-paper.jar";
+        sha512 = "69b0c8c6219f00a0f481f94e5310b1fb58da2baf0a80237bdadfd819e36bb4e9665583799db79dc11c8ae65774a0bd0d2b4ee89e960ec2ab98860811a266d9a2";
       };
       "plugins/mob-heads.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/82uI0waE/versions/MysVJQn4/mob-heads-v5.6.0-paper.jar";
-        sha512 = "a6c497d70972b673e804a5589179520438a00ca3673548c99b5adfc0fd85d579f7eb28d1ac92c84b4a3973e98b3850f30b28ee57e645afac6f3847bcd73b887d";
+        url = "https://cdn.modrinth.com/data/82uI0waE/versions/eNSkmzYg/mob-heads-v5.6.1-paper.jar";
+        sha512 = "b15bfe7616f4bfd7112405753376aa91477ad757a8e948b43e944a5559654c450e00a5f7fccfe0a6574677b2e591215d325c66e8f662b5cfcf49855b5105b545";
       };
       "plugins/voicechat.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/9eGKb6K1/versions/D1HSyonS/voicechat-bukkit-2.6.28.jar";
@@ -70,13 +100,30 @@
         sha512 = "50c20a093c0b137eff5689a6fc73a5f2c13330dfed0c712b2dbdde46e4d980632a72961e6e1be33497579b30a2d2792b863118985472b5d583d27ec23caeb84b";
       };
       "plugins/sleep.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/WTzuSu8P/versions/GRcU1E2f/sleep-v4.5.2-paper.jar";
-        sha512 = "4e96f3a0f5f6a6b5ed50dca33777cc73aac3a7c26d7f34962b2036c7794df755f803240423cb818ff47c255228e717510ffb8fcf32b1a0b9a296f51e5e5ba4e5";
+        url = "https://cdn.modrinth.com/data/WTzuSu8P/versions/ydLlaysc/sleep-v4.5.2-paper.jar";
+        sha512 = "710602ed935f7c08fa7937aac0773f36808e68fe508fd14fb5b8d781d41dd43eb41cacd90465d8010bda5eceb52126d295c113aa64a361dee28c71858a48a598";
       };
       "plugins/imageframe.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/mrtB9T1R/ImageFrame-2026.1.7.0.jar";
         sha512 = "64df8e91d359b9ade4dc2342d201a49afaf0c47a440eba6c4cab59172c768ca79d724d65c9357e10b45a55281f7b714585a9821e57c733c2f173d42c27809601";
       };
+      "plugins/luckperms.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/Vebnzrzj/versions/kDV5uNjT/LuckPerms-Bukkit-5.5.95.jar";
+        sha512 = "4d9fab157dafa710fb3277b2b5ade1d01590e14cef17e0210acc36360aa3d5a0987d5878424c8c4f643ea1922870c63e2026180092a49cf33d6eaa0db111648f";
+      };
+      "plugins/multiverse-core.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/3wmN97b8/versions/2KFzaPNh/multiverse-core-5.9.0.jar";
+        sha512 = "ffac44429f64e68a5dea9b0463e2ac70daedbe0e13bb2f7285355a94c30cfbb67c0076a6a9c5cbdeda647523b4f140f0f61d051f1ddfc71ffbb665c384fa4760";
+      };
+      "plugins/worldedit.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar";
+        sha512 = "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1";
+      };
+      "plugins/fancynpcs.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/EeyAn23L/versions/dUW8LoKR/FancyNpcs-2.13.0.jar";
+        sha512 = "6d020627056fd77efffa98e14d8022364708e56f20cb41c44fb1d54d9fb5cca092c0cb92b04125b419f507b1d3710d963c7dc46a76c472eda88c53515518538f";
+      };
+      "plugins/coreprotect.jar" = "${coreprotect}/share/coreprotect.jar";
       "world/datapacks/blazeandcaves-advancements-pack.zip" = pkgs.fetchurl {
         name = "blazeandcaves-advancements-pack-1.22.zip";
         url = "https://cdn.modrinth.com/data/VoVJ47kN/versions/99e3p9b2/BlazeandCave%27s%20Advancements%20Pack%201.22.zip";
@@ -136,6 +183,8 @@
 
   systemd.services.minecraft-server-paper264 = {
     after = [ "airvpn-netns.service" ];
+    wants = [ "airvpn-netns.service" ];
+    partOf = [ "airvpn-netns.service" ];
     startLimitIntervalSec = lib.mkForce 0;
     serviceConfig = {
       Restart = lib.mkForce "always";

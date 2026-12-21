@@ -42,7 +42,6 @@ in
         fonts.enable = lib.mkDefault true;
         gaming.enable = lib.mkDefault true;
         programs.enable = lib.mkDefault true;
-        torrent.enable = lib.mkDefault true;
         virtualization.enable = lib.mkDefault true;
         wayland.enable = lib.mkDefault true;
       };

@@ -23,7 +23,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 
 | Service | File | Ports | Notes |
 |---|---|---|---|
-| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`home`, `git`, `files`, `adguard`, `grafana`, `prometheus`, `immich`, `obs`, `ingest`, `rustlog`, `twitch`, `s3`, `mc`, `aio`, `streams`, plus `netbird.itsjaylen.com` -> `192.168.50.188`) |
+| 🛡️ **AdGuard Home** | `adguard.nix` | `53` (TCP/UDP), `3005` | LAN DNS + ad blocking + `.arpa` rewrites (`home`, `git`, `files`, `adguard`, `grafana`, `prometheus`, `immich`, `obs`, `ingest`, `rustlog`, `twitch`, `s3`, `mc`, `aio`, `streams`, `qbit`, plus `netbird.itsjaylen.com` -> `192.168.50.188`) |
 | 🐙 **Gitea + Actions Runner** | `gitea.nix` | `3000`, `2222` | Self-hosted Git forge (also the upstream GitRepository for Flux) + host runner |
 | 🐦 **NetBird Server + Dashboard** | `netbird.nix` | `8082`, `8083` (TCP); `3478` (UDP STUN) | Self-hosted combined NetBird control plane + embedded IdP + web UI (`https://netbird.itsjaylen.com`, proxied by K3s Traefik) |
 | ⚡ **Nix Cache (`ncps`) & Remote Builder** | `modules/nixos/services/nix-cache.nix` | `8501` (TCP), `22` (SSH) | Tier-2 pull-through Nix binary cache (`/var/lib/ncps`, 50G LRU cap, `/metrics`) & fallback `nix-builder` behind `compute` |
@@ -47,6 +47,7 @@ Bare-metal services for `server` (`192.168.50.188`) live under `hosts/server/ser
 | 📸 **Immich** | `immich.nix` | `2283` | Photo & video backup (PostgreSQL + Redis) |
 | 🎥 **MediaMTX** | `mediamtx.nix` | `1935`, `8554`, `8888`, `8889`, `9997` (TCP); `8189`, `8890` (UDP) | RTMP/RTSP/HLS/WebRTC/SRT media router |
 | 🎬 **Headless OBS** | `obs.nix` | `6081`, `4455` | Podman container (`obs-distroav:intel`) with `/dev/dri` hardware acceleration |
+| 🧲 **qBittorrent** | `qbittorrent.nix` | `8090` | AirVPN-confined torrent client via `vpnConfinement` saving to `/srv/files/torrents` (shared with FileBrowser, proxied at `https://qbit.arpa`) |
 | 📥 **IngestGo** | `ingestgo.nix` | `7070` | Stream ingest controller talking to local MediaMTX & OBS via `LoadCredential` |
 | 💬 **Rustlog** | `rustlog.nix` | `8025` | Twitch IRC logger (built from `pkgs/rustlog`) writing to ClickHouse |
 | 📊 **Twitch Event Listener** | `twitch-event-listener.nix` | `8026` | Twitch chat gift & event analytics web UI + split scraper worker (PostgreSQL via peer auth + local Rustlog `127.0.0.1:8025` + SOPS `twitch-event-listener/env`, proxied at `https://twitch.arpa`) |

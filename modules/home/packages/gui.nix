@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 let
   obs-cuda = pkgs.obs-studio.override {
@@ -19,6 +19,7 @@ in
 
   home.packages = with pkgs; [
     ## Multimedia
+    inputs.aiostreams.packages.${pkgs.stdenv.hostPlatform.system}.aiostreams-desktop
     media-downloader
     pavucontrol
     video-trimmer

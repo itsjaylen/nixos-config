@@ -1,7 +1,7 @@
 { ... }:
 {
   imports = [
-    ./airvpn.nix
+    ./airvpn
     ./k3s.nix
     ./monitoring.nix
     ./netbird.nix

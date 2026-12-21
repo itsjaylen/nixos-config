@@ -5,8 +5,12 @@
   ...
 }:
 let
-  cfg = config.custom.desktop.torrent;
   airvpn = config.custom.services.airvpn;
+  appSecrets = ../../../../secrets/server/apps.yaml;
+  webuiPort = 8090;
+  downloadDir = "/srv/files/torrents";
+  # Optional: set an AirVPN forwarded port for active BitTorrent seeding
+  forwardedPort = null;
 
   injectPassword = pkgs.writeScript "qbittorrent-set-password" ''
     #!${pkgs.python3}/bin/python3
@@ -16,7 +20,7 @@ let
     from pathlib import Path
 
     conf_path = Path("/var/lib/qBittorrent/qBittorrent/config/qBittorrent.conf")
-    secret_path = Path(${builtins.toJSON config.sops.secrets.qbittorrent_password.path})
+    secret_path = Path(${builtins.toJSON config.sops.secrets."qbittorrent/password".path})
 
     password = secret_path.read_text(encoding="utf-8").rstrip("\r\n")
     salt = os.urandom(16)
@@ -42,58 +46,26 @@ let
   '';
 in
 {
-  options.custom.desktop.torrent = {
-    enable = lib.mkEnableOption "qBittorrent confined to AirVPN";
-
-    webuiPort = lib.mkOption {
-      type = lib.types.port;
-      default = 9090;
-      description = "Port for the qBittorrent WebUI (proxied to 127.0.0.1 from the AirVPN namespace).";
-    };
-
-    webuiUsername = lib.mkOption {
-      type = lib.types.str;
-      default = "admin";
-      description = "Username for the qBittorrent WebUI.";
-    };
-
-    forwardedPort = lib.mkOption {
-      type = lib.types.nullOr lib.types.port;
-      default = null;
-      example = 25123;
-      description = "Optional AirVPN forwarded port for incoming BitTorrent connections (auto-opens on AirVPN and sets qBittorrent Session.Port).";
-    };
-  };
-
   # Guarded on `airvpn.enable` so qBittorrent never starts unprotected outside the VPN.
-  config = lib.mkIf (cfg.enable && airvpn.enable) {
-    sops.secrets.qbittorrent_password = {
-      sopsFile = ../../../secrets/workstation.yaml;
+  config = lib.mkIf airvpn.enable {
+    sops.secrets."qbittorrent/password" = {
+      sopsFile = appSecrets;
       owner = "qbittorrent";
       group = "qbittorrent";
       mode = "0400";
     };
 
-    custom.services.airvpn = {
-      forwardedPorts = lib.optional (cfg.forwardedPort != null) cfg.forwardedPort;
+    # Share downloaded files cleanly with FileBrowser (/srv/files)
+    users.users.qbittorrent.extraGroups = [ "users" ];
 
-      confinement = {
-        services = [ "qbittorrent" ];
-        portMappings = [
-          {
-            from = cfg.webuiPort;
-            to = cfg.webuiPort;
-            listenAddress = "127.0.0.1";
-            protocol = "tcp";
-          }
-        ];
-      };
-    };
+    systemd.tmpfiles.rules = [
+      "d ${downloadDir} 2775 qbittorrent users -"
+    ];
 
     services.qbittorrent = {
       enable = true;
       openFirewall = false;
-      inherit (cfg) webuiPort;
+      inherit webuiPort;
 
       serverConfig = {
         Preferences = {
@@ -102,12 +74,18 @@ in
             InterfaceName = airvpn.interface;
           };
           WebUI = {
-            Username = cfg.webuiUsername;
+            Username = "admin";
+            HostHeaderValidation = false;
+            ReverseProxySupportEnabled = true;
+            TrustedReverseProxiesList = "127.0.0.1;10.200.200.0/30;192.168.50.0/24;10.42.0.0/16";
           };
         };
-        BitTorrent = lib.mkIf (cfg.forwardedPort != null) {
+        BitTorrent = {
           Session = {
-            Port = cfg.forwardedPort;
+            DefaultSavePath = downloadDir;
+          }
+          // lib.optionalAttrs (forwardedPort != null) {
+            Port = forwardedPort;
           };
         };
         LegalNotice = {
@@ -116,9 +94,26 @@ in
       };
     };
 
-    # Hash SOPS `qbittorrent_password` into qBittorrent's PBKDF2 format after NixOS writes qBittorrent.conf
-    systemd.services.qbittorrent.serviceConfig.ExecStartPre = lib.mkAfter [
-      "${injectPassword}"
-    ];
+    systemd.services.qbittorrent = {
+      vpnConfinement = {
+        enable = true;
+        forwardedPorts = lib.optional (forwardedPort != null) forwardedPort;
+        portMappings = [
+          {
+            from = webuiPort;
+            listenAddress = "0.0.0.0";
+            openFirewall = true;
+          }
+        ];
+      };
+
+      serviceConfig = {
+        UMask = "0002";
+        # Hash SOPS `qbittorrent/password` into qBittorrent's PBKDF2 format after NixOS writes qBittorrent.conf
+        ExecStartPre = lib.mkAfter [
+          "${injectPassword}"
+        ];
+      };
+    };
   };
 }

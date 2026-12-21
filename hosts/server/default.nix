@@ -41,17 +41,19 @@
         builder.server.enable = true;
       };
 
-      # Optional: Isolated AirVPN confinement + exit-node routing on server
+      # Isolated AirVPN confinement + exit-node routing on server
       # (host routing, K3s, NetBird, Tailscale, AdGuard, SSH remain untouched).
-      # Add `airvpn/server/{private_key,preshared_key}` to `secrets/server/airvpn.yaml` before enabling.
+      # Confine any service or OCI container directly via:
+      #   systemd.services.<name>.vpnConfinement.enable = true;
+      #   virtualisation.oci-containers.containers.<name>.vpnConfinement.enable = true;
       airvpn = {
         enable = true;
-        endpoint = "america3.vpn.airdns.org:1637";
+        # Keep server on the US pool (disjoint from desktop/laptop on ca3) so
+        # workstations can never land on the same AirVPN server and steal port 16187.
+        endpoint = "us3.vpn.airdns.org:1637";
         serverPublicKey = "PyLCXAQT8KkM4T+dUsOQfn+Ub3pGxfGlxkIApuig+hk=";
-        ipv4Address = "10.173.203.68/32"; # e.g. "10.128.x.y/32"
-        ipv6Address = null;
-        fullTunnel.enable = false; # Keep server host traffic untouched
-        forwardedPorts = [ ]; # AirVPN forwarded ports for public-facing confined services
+        ipv4Address = "10.173.203.68/32";
+        fullTunnel.enable = false;
         inboundForwards = [
           {
             # Simple Voice Chat (Paper 26.4): udpvoice.airdns.org:16187 -> host UDP 24454
@@ -60,17 +62,13 @@
             protocol = "udp";
           }
         ];
-        confinement = {
-          services = [ ]; # Systemd services to lock inside the AirVPN namespace
-          ociContainers = [ ]; # Podman OCI containers to lock inside the AirVPN namespace
-          portMappings = [ ]; # Local host/LAN access to confined service WebUIs/APIs
-        };
         exitNode = {
-          enable = true; # Enables `airvpn exit-node on|off|toggle` for Tailscale/NetBird exit clients
-          autoStart = false; # true = always route exit-node clients via AirVPN; false = home WAN until toggled on
-          interfaces = [ "tailscale0" "wt0" ];
-          bypassLan = true;
-          killswitch = true;
+          enable = true; # Toggle with `airvpn exit-node on|off|toggle`
+          autoStart = false;
+          interfaces = [
+            "tailscale0"
+            "wt0"
+          ];
         };
       };
     };
