@@ -115,6 +115,10 @@ in
         url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/mrtB9T1R/ImageFrame-2026.1.7.0.jar";
         sha512 = "64df8e91d359b9ade4dc2342d201a49afaf0c47a440eba6c4cab59172c768ca79d724d65c9357e10b45a55281f7b714585a9821e57c733c2f173d42c27809601";
       };
+      "plugins/dreamdisplays.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/4IIKQyBu/versions/ZURdcoVX/dreamdisplays-paper-1.10.13.jar";
+        sha512 = "9f24c9135f52240c35f0332fab841a1c44efe25184bec6fc6fee398a0df0e1da95ff397fd5a514e4de61826f44c81271b4f2d44c905b6946bbc35d4992b7a493";
+      };
       "plugins/luckperms.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/Vebnzrzj/versions/kDV5uNjT/LuckPerms-Bukkit-5.5.95.jar";
         sha512 = "4d9fab157dafa710fb3277b2b5ade1d01590e14cef17e0210acc36360aa3d5a0987d5878424c8c4f643ea1922870c63e2026180092a49cf33d6eaa0db111648f";
