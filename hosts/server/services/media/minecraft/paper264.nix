@@ -34,10 +34,10 @@ in
   services.minecraft-servers.servers.paper264 = {
     enable = true;
     package = pkgs.paperServers.paper-26_4.overrideAttrs {
-      version = "26.4.1-build.74";
+      version = "26.4.1-build.81";
       src = pkgs.fetchurl {
-        url = "https://fill-data.papermc.io/v1/objects/16e96b4a96285f31023711bed2bbe7edf9e856b6e87c70aa78edfbc8b93d237b/paper-26.4.1-74.jar";
-        sha256 = "16e96b4a96285f31023711bed2bbe7edf9e856b6e87c70aa78edfbc8b93d237b";
+        url = "https://fill-data.papermc.io/v1/objects/4fb4350f1b0f19aab3b0f0467b7f0c2607b2d14f4b2920b8605eef35b2c28e20/paper-26.4.1-81.jar";
+        sha256 = "4fb4350f1b0f19aab3b0f0467b7f0c2607b2d14f4b2920b8605eef35b2c28e20";
       };
     };
     jvmOpts = "-Xms4G -Xmx8G";
@@ -83,6 +83,10 @@ in
         url = "https://cdn.modrinth.com/data/uDdZAVls/versions/SBBKhB53/AuraSkills-2.4.2.jar";
         sha512 = "378671a5529b8a294aa000291b5004e3e31af6da4738b6fb0f377e1cf1d13f687082758afc8ea66595a406b43f907aa0073027c671a3e6ca510d00961dec2e41";
       };
+      "plugins/auramobs.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/6UcrL9wC/versions/2BURkljr/AuraMobs-2.3.0.jar";
+        sha512 = "873e8f64a5023875b95f982dced37c5c0b4ab7d4f82142ff58a0aa6c12fb4e32601f043c06af6ffb6ed0ae52c6ab556491046aa35b16ec5923cffadc906ec3ba";
+      };
       "plugins/lib-5555ff.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/tncU28we/lib-5555ff-v1.4.2-paper.jar";
         sha512 = "69b0c8c6219f00a0f481f94e5310b1fb58da2baf0a80237bdadfd819e36bb4e9665583799db79dc11c8ae65774a0bd0d2b4ee89e960ec2ab98860811a266d9a2";
@@ -94,6 +98,10 @@ in
       "plugins/voicechat.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/9eGKb6K1/versions/D1HSyonS/voicechat-bukkit-2.6.28.jar";
         sha512 = "bda63475d160b985beff48593efe4cb24d156109785a58abd91983e850f237e0283ffb9c122be73cef770787ee50065b06442b15381c3d83c9d2e1a2aa6d86e4";
+      };
+      "plugins/cdisc.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/uQjcky5I/versions/3bD0fSLE/cdisc-2.2.7-upd1.jar";
+        sha512 = "2bc31197b1b2a71aa075509536870537240ff4e493e2e66ef81a2dcbf3e079c4ec370a80c77d91406bd6c760f19a504cc8a3697331b19c0bb8ab21e47cb93d73";
       };
       "plugins/silktouchspawnerz.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/sIH0YA3R/versions/308Z9BrF/SilkTouchSpawnerZ-1.2.jar";
@@ -122,6 +130,22 @@ in
       "plugins/fancynpcs.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/EeyAn23L/versions/dUW8LoKR/FancyNpcs-2.13.0.jar";
         sha512 = "6d020627056fd77efffa98e14d8022364708e56f20cb41c44fb1d54d9fb5cca092c0cb92b04125b419f507b1d3710d963c7dc46a76c472eda88c53515518538f";
+      };
+      "plugins/fancyholograms.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/5QNgOj66/versions/ieoBW9v7/FancyHolograms-2.13.0.jar";
+        sha512 = "66c61526bb005760dded9fd7d9881a7cc3be454457c8c1c94d0e60977a701c2118d26da4975a75d46ca2f8baa79c13f8cc65230366011b0c4cf77eaefa571c65";
+      };
+      "plugins/gsit.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/GOHbQGyX/versions/qANr4L2u/GSit-3.9.0.jar";
+        sha512 = "482d2efdd861cb61e3917c5a0a7c8d05b710177c2d3a95003f4ecdd625db44e08437cf6b92e008457ad6f1e4cefe21565cdf251a82152db89973ad58198f4ee7";
+      };
+      "plugins/thebrewingproject.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/4zxCmDBL/versions/H7TPkFrT/TheBrewingProject-3.5.3.jar";
+        sha512 = "a0ffab583054a260b2b7f47750c34c24621cedaf9aa8e6dd453f1f5cc24ee8ae26ab5ea19f5053496873cc293592c0d1c6894af2a73b2ab3a9a118145365404f";
+      };
+      "plugins/placeholderapi.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/lKEzGugV/versions/pIvQcXW8/PlaceholderAPI-2.12.3.jar";
+        sha512 = "f048d55b633fd816c08e2e4472bd54a75fc4d13534682e6e7745408253d2f393706efdc389d12ca2cf28d4dc035a9afdda3eed9ecde51c7e332831391d9b6479";
       };
       "plugins/coreprotect.jar" = "${coreprotect}/share/coreprotect.jar";
       "world/datapacks/blazeandcaves-advancements-pack.zip" = pkgs.fetchurl {
@@ -177,6 +201,12 @@ in
         else
           echo "voice_host=$voice_host" >> "$cfg"
         fi
+      fi
+
+      # Hide AuraMobs mob level/health nametag UI
+      auramobs_cfg="plugins/AuraMobs/config.yml"
+      if [ -f "$auramobs_cfg" ]; then
+        sed -i '/^custom_name:/,/^[^ ]/ s/^  enabled: true$/  enabled: false/' "$auramobs_cfg"
       fi
     '';
   };
