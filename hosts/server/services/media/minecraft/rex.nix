@@ -13,7 +13,10 @@ let
   rexPkg = inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex;
   rexBin = lib.getExe rexPkg;
   jqBin = lib.getExe pkgs.jq;
+  flockBin = "${pkgs.util-linux}/bin/flock";
   rexSock = "/run/minecraft/rex.sock";
+  sessionLabel = "minecraft";
+  sessionLock = "/run/minecraft/rex-session.lock";
   terminfoDirs = "${rexPkg}/share/terminfo:";
 
   mkServerRexUnits =
@@ -42,32 +45,58 @@ let
           ${rexBin} -S ${lib.escapeShellArg rexSock} --autostart=false "$@"
         }
 
-        # Clean up any leftover session with this server's label from an unclean shutdown.
-        existing_sessions="$(rex_cmd ls --json 2>/dev/null | ${jqBin} -r --arg name ${lib.escapeShellArg name} '.sessions[]? | select(.label == $name) | .session_id' || true)"
-        if [ -n "$existing_sessions" ]; then
-          # shellcheck disable=SC2086
-          rex_cmd kill $existing_sessions 2>/dev/null || true
+        # Serialize session/window creation so multiple Minecraft servers starting at
+        # once share a single persistent "${sessionLabel}" session with one tab each.
+        exec 9>${lib.escapeShellArg sessionLock}
+        ${flockBin} 9
+
+        session_id="$(rex_cmd ls --json 2>/dev/null | ${jqBin} -r --arg label ${lib.escapeShellArg sessionLabel} '.sessions[]? | select(.label == $label) | .session_id' | ${pkgs.coreutils}/bin/head -n1 || true)"
+
+        if [ -z "$session_id" ]; then
+          created="$(rex_cmd new ${lib.escapeShellArg sessionLabel} \
+            -c ${lib.escapeShellArg workDir} \
+            --window ${lib.escapeShellArg name} \
+            --shell=none \
+            ${lib.escapeShellArgs envFlags} \
+            --json \
+            -- ${lib.getExe conf.package} ${conf.jvmOpts})"
+
+          session_id="$(printf '%s' "$created" | ${jqBin} -er '.session_id')"
+          window_id="$(printf '%s' "$created" | ${jqBin} -er '.initial_windows[0].window_id')"
+          block_id="$(printf '%s' "$created" | ${jqBin} -er '.initial_windows[0].block_ids[0]')"
+        else
+          # Close any stale tab with this server's label before creating a fresh one.
+          stale_windows="$(rex_cmd window ls -s "$session_id" --json 2>/dev/null | ${jqBin} -r --arg name ${lib.escapeShellArg name} '.windows[]? | select(.label == $name) | .window_id' || true)"
+          if [ -n "$stale_windows" ]; then
+            for old_wid in $stale_windows; do
+              rex_cmd window close "$old_wid" 2>/dev/null || true
+            done
+          fi
+
+          created="$(rex_cmd window new ${lib.escapeShellArg name} \
+            -s "$session_id" \
+            -c ${lib.escapeShellArg workDir} \
+            --shell=none \
+            --focus=false \
+            ${lib.escapeShellArgs envFlags} \
+            --json \
+            -- ${lib.getExe conf.package} ${conf.jvmOpts})"
+
+          window_id="$(printf '%s' "$created" | ${jqBin} -er '.window_id')"
+          block_id="$(printf '%s' "$created" | ${jqBin} -er '.block_ids[0]')"
         fi
 
-        created="$(rex_cmd new ${lib.escapeShellArg name} \
-          -c ${lib.escapeShellArg workDir} \
-          --window console \
-          --shell=none \
-          ${lib.escapeShellArgs envFlags} \
-          --json \
-          -- ${lib.getExe conf.package} ${conf.jvmOpts})"
-
-        session_id="$(printf '%s' "$created" | ${jqBin} -er '.session_id')"
-        block_id="$(printf '%s' "$created" | ${jqBin} -er '.initial_windows[0].block_ids[0]')"
-
         tmp_state="${stateFile}.tmp.$$"
-        printf 'SESSION_ID=%q\nBLOCK_ID=%q\n' "$session_id" "$block_id" > "$tmp_state"
+        printf 'SESSION_ID=%q\nWINDOW_ID=%q\nBLOCK_ID=%q\n' "$session_id" "$window_id" "$block_id" > "$tmp_state"
         ${pkgs.coreutils}/bin/mv -f "$tmp_state" ${lib.escapeShellArg stateFile}
+
+        ${flockBin} -u 9
+        exec 9>&-
 
         rc=0
         rex_cmd wait "$block_id" >/dev/null || rc=$?
 
-        rex_cmd kill "$session_id" 2>/dev/null || true
+        rex_cmd window close "$window_id" 2>/dev/null || true
         ${pkgs.coreutils}/bin/rm -f ${lib.escapeShellArg stateFile}
         exit "$rc"
       '';
@@ -90,24 +119,34 @@ let
         }
 
         session_id=""
+        window_id=""
         block_id=""
         if [ -r ${lib.escapeShellArg stateFile} ]; then
           # shellcheck disable=SC1090
           source ${lib.escapeShellArg stateFile} || true
           session_id="''${SESSION_ID:-}"
+          window_id="''${WINDOW_ID:-}"
           block_id="''${BLOCK_ID:-}"
         fi
 
         if [ -z "$session_id" ]; then
-          session_id="$(rex_cmd ls --json 2>/dev/null | ${jqBin} -r --arg name ${lib.escapeShellArg name} '.sessions[]? | select(.label == $name) | .session_id' | ${pkgs.coreutils}/bin/head -n1 || true)"
+          session_id="$(rex_cmd ls --json 2>/dev/null | ${jqBin} -r --arg label ${lib.escapeShellArg sessionLabel} '.sessions[]? | select(.label == $label) | .session_id' | ${pkgs.coreutils}/bin/head -n1 || true)"
         fi
 
         if [ -z "$session_id" ]; then
           exit 0
         fi
 
-        if [ -z "$block_id" ]; then
-          block_id="$(rex_cmd session inspect "$session_id" --json 2>/dev/null | ${jqBin} -r '.windows[0]?.focused_block_id // empty' || true)"
+        if [ -z "$window_id" ] || [ -z "$block_id" ]; then
+          win_json="$(rex_cmd window ls -s "$session_id" --json 2>/dev/null | ${jqBin} -c --arg name ${lib.escapeShellArg name} '.windows[]? | select(.label == $name)' | ${pkgs.coreutils}/bin/head -n1 || true)"
+          if [ -n "$win_json" ]; then
+            window_id="''${window_id:-$(printf '%s' "$win_json" | ${jqBin} -r '.window_id // empty')}"
+            block_id="''${block_id:-$(printf '%s' "$win_json" | ${jqBin} -r '.focused_block_id // empty')}"
+          fi
+        fi
+
+        if [ -z "$window_id" ] && [ -z "$block_id" ]; then
+          exit 0
         fi
 
         ${
@@ -120,19 +159,19 @@ let
 
                 # Wait up to 65s (< TimeoutStopSec=75s) for graceful world save & exit.
                 if ! rex_cmd wait "$block_id" --for 65s >/dev/null 2>&1; then
-                  rex_cmd kill "$session_id" 2>/dev/null || true
+                  [ -n "$window_id" ] && rex_cmd window close "$window_id" 2>/dev/null || true
                 fi
-              else
-                rex_cmd kill "$session_id" 2>/dev/null || true
+              elif [ -n "$window_id" ]; then
+                rex_cmd window close "$window_id" 2>/dev/null || true
               fi
             ''
           else
             ''
-              rex_cmd kill "$session_id" 2>/dev/null || true
+              [ -n "$window_id" ] && rex_cmd window close "$window_id" 2>/dev/null || true
             ''
         }
 
-        # Let ExecStart finish removing the empty session and state file cleanly.
+        # Let ExecStart finish closing the tab and removing stateFile cleanly.
         if [ -n "$main_pid" ]; then
           for _ in $(${pkgs.coreutils}/bin/seq 1 25); do
             kill -0 "$main_pid" 2>/dev/null || break
@@ -165,33 +204,44 @@ let
       ${rexBin} -S ${lib.escapeShellArg rexSock} --autostart=false "$@"
     }
 
-    pick_session() {
-      local requested="''${1:-}"
-      local sessions_json
-      sessions_json="$(rex_cmd ls --json 2>/dev/null)"
+    get_session_id() {
+      local sid
+      sid="$(rex_cmd ls --json 2>/dev/null | ${jqBin} -r --arg label ${lib.escapeShellArg sessionLabel} '.sessions[]? | select(.label == $label) | .session_id' | ${pkgs.coreutils}/bin/head -n1 || true)"
+      if [ -z "$sid" ]; then
+        echo "No active '${sessionLabel}' Rex session on ${rexSock}" >&2
+        exit 1
+      fi
+      printf '%s\n' "$sid"
+    }
+
+    pick_target() {
+      local sid="$1"
+      local requested="''${2:-}"
+      local win_json
+      win_json="$(rex_cmd window ls -s "$sid" --json 2>/dev/null)"
 
       if [ -n "$requested" ]; then
-        local sid
-        sid="$(printf '%s' "$sessions_json" | ${jqBin} -r --arg q "$requested" '.sessions[]? | select(.label == $q or .session_id == $q) | .session_id' | ${pkgs.coreutils}/bin/head -n1)"
-        if [ -z "$sid" ]; then
-          echo "Minecraft Rex session '$requested' not found on ${rexSock}" >&2
+        local bid
+        bid="$(printf '%s' "$win_json" | ${jqBin} -r --arg q "$requested" '.windows[]? | select(.label == $q or .window_id == $q) | .focused_block_id // empty' | ${pkgs.coreutils}/bin/head -n1)"
+        if [ -z "$bid" ]; then
+          echo "Minecraft console tab '$requested' not found in session '${sessionLabel}'" >&2
           exit 1
         fi
-        printf '%s\n' "$sid"
+        printf '%s\n' "$bid"
         return 0
       fi
 
-      mapfile -t labels < <(printf '%s' "$sessions_json" | ${jqBin} -r '.sessions[]?.label')
+      mapfile -t labels < <(printf '%s' "$win_json" | ${jqBin} -r '.windows[]?.label')
       if [ "''${#labels[@]}" -eq 0 ]; then
-        echo "No active Minecraft Rex sessions on ${rexSock}" >&2
+        echo "No active Minecraft console tabs in session '${sessionLabel}'" >&2
         exit 1
       elif [ "''${#labels[@]}" -eq 1 ]; then
-        printf '%s' "$sessions_json" | ${jqBin} -r '.sessions[0].session_id'
+        printf '%s' "$win_json" | ${jqBin} -r '.windows[0].focused_block_id'
         return 0
       else
-        echo "Multiple Minecraft Rex sessions active:" >&2
+        echo "Multiple Minecraft consoles active:" >&2
         printf '  %s\n' "''${labels[@]}" >&2
-        echo "Specify a session name, e.g.: sock logs ''${labels[0]}" >&2
+        echo "Specify a server name, e.g.: sock logs ''${labels[0]}" >&2
         exit 1
       fi
     }
@@ -199,19 +249,25 @@ let
     cmd="''${1:-ls}"
     case "$cmd" in
       ls|list)
-        rex_cmd ls
+        if sid="$(get_session_id 2>/dev/null)"; then
+          echo "Active Minecraft consoles (session: ${sessionLabel}):"
+          rex_cmd window ls -s "$sid" --json 2>/dev/null | ${jqBin} -r '.windows[]? | "  \(.label)\t\(.window_id)"'
+        else
+          echo "No active Minecraft consoles on ${rexSock}"
+        fi
         echo ""
         echo "Rex socket: ${rexSock}"
         echo "Remote endpoint: ssh://jaylen@server.netbird.selfhosted${rexSock}"
         ;;
       logs|capture)
-        sid="$(pick_session "''${2:-}")"
-        rex_cmd capture -s "$sid" --trim
+        sid="$(get_session_id)"
+        bid="$(pick_target "$sid" "''${2:-}")"
+        rex_cmd capture -s "$sid" -b "$bid" --trim
         ;;
       send)
         shift
         if [ "$#" -eq 0 ]; then
-          echo "Usage: sock send [session] -- <command...>" >&2
+          echo "Usage: sock send [server] -- <command...>" >&2
           echo "   or: sock send <command...>" >&2
           exit 1
         fi
@@ -222,26 +278,28 @@ let
         elif [ "$1" = "--" ]; then
           shift
         fi
-        sid="$(pick_session "$target")"
+        sid="$(get_session_id)"
+        bid="$(pick_target "$sid" "$target")"
         text="$*"
-        rex_cmd send -s "$sid" "$text"
-        rex_cmd send-key -s "$sid" enter
+        rex_cmd send -s "$sid" -b "$bid" "$text"
+        rex_cmd send-key -s "$sid" -b "$bid" enter
         ;;
       -h|--help|help)
         cat <<'EOF'
     Usage:
-      sock [ls]                          List active Minecraft Rex sessions
-      sock logs [session]                Print console scrollback for a session
-      sock send [session] -- <cmd...>    Send a command to a Minecraft console
-      sock <session>                     Print recent console lines for a session
+      sock [ls]                         List active Minecraft console tabs
+      sock logs [server]                Print console scrollback for a server
+      sock send [server] -- <cmd...>    Send a command to a Minecraft console
+      sock <server>                     Print recent console lines for a server
 
     Interactive console: connect with rex-rune to the "Minecraft" host
       (ssh://jaylen@server.netbird.selfhosted${rexSock})
     EOF
         ;;
       *)
-        sid="$(pick_session "$cmd")"
-        rex_cmd capture -s "$sid" --trim | ${pkgs.coreutils}/bin/tail -n 50
+        sid="$(get_session_id)"
+        bid="$(pick_target "$sid" "$cmd")"
+        rex_cmd capture -s "$sid" -b "$bid" --trim | ${pkgs.coreutils}/bin/tail -n 50
         ;;
     esac
   '';
@@ -250,8 +308,15 @@ in
   config = lib.mkIf mcCfg.enable {
     environment.systemPackages = [ sockScript ];
 
+    # Give the locked `minecraft` service user a real shell so opening a new tab or
+    # split on the Minecraft Rex host gives a shell in /srv/minecraft instead of
+    # exiting with "This account is currently not available." (per Rex's shared
+    # server docs; the account stays password-locked with no SSH access).
+    users.users.${mcCfg.user}.shell = pkgs.bashInteractive;
+
     # Shared persistent Rex server dedicated to Minecraft server consoles.
-    # Members of the `minecraft` group (including `jaylen`) can attach over
+    # All enabled Minecraft servers appear as tabs inside the single "minecraft"
+    # session. Members of the `minecraft` group (including `jaylen`) can attach over
     # `ssh://jaylen@server.netbird.selfhosted/run/minecraft/rex.sock` in rex-rune
     # or with `rex -S /run/minecraft/rex.sock`.
     systemd.services = {

@@ -48,48 +48,56 @@ _:
           return 1
       end
 
-      set -l session_label ""
+      set -l session_id (printf '%s' "$sessions_json" | jq -r '.sessions[]? | select(.label == "minecraft") | .session_id' | head -n 1)
+      if test -z "$session_id"
+          echo "No active 'minecraft' session at $endpoint"
+          return 1
+      end
+
+      set -l win_json (command rex -S "$endpoint" --autostart=false window ls -s "$session_id" --json 2>/dev/null)
+      set -l tab_label ""
       if test -z "$target"
-          set -l labels (printf '%s' "$sessions_json" | jq -r '.sessions[]?.label')
+          set -l labels (printf '%s' "$win_json" | jq -r '.windows[]?.label')
           if test (count $labels) -eq 0
-              echo "No active Minecraft sessions at $endpoint"
+              echo "No active Minecraft console tabs at $endpoint"
               return 1
           else if test (count $labels) -eq 1
-              set session_label $labels[1]
+              set tab_label $labels[1]
           else if type -q fzf
-              set session_label (printf "%s\n" $labels | fzf --prompt="minecraft rex ($host)> " --height=40% --reverse)
-              if test -z "$session_label"
+              set tab_label (printf "%s\n" $labels | fzf --prompt="minecraft ($host)> " --height=40% --reverse)
+              if test -z "$tab_label"
                   return 0
               end
           else
-              echo "Multiple Minecraft sessions found at $endpoint:"
+              echo "Multiple Minecraft consoles found at $endpoint:"
               printf "  %s\n" $labels
-              echo "Usage: sock <session> [user@host]"
+              echo "Usage: sock <server> [user@host]"
               return 1
           end
       else
-          set session_label $target
+          set tab_label $target
       end
 
-      set -l session_id (printf '%s' "$sessions_json" | jq -r --arg label "$session_label" '.sessions[]? | select(.label == $label or .session_id == $label) | .session_id' | head -n 1)
-      if test -z "$session_id"
-          echo "Minecraft session '$session_label' not found at $endpoint"
+      set -l window_id (printf '%s' "$win_json" | jq -r --arg label "$tab_label" '.windows[]? | select(.label == $label or .window_id == $label) | .window_id' | head -n 1)
+      set -l block_id (printf '%s' "$win_json" | jq -r --arg label "$tab_label" '.windows[]? | select(.label == $label or .window_id == $label) | .focused_block_id // empty' | head -n 1)
+      if test -z "$window_id"
+          echo "Minecraft console tab '$tab_label' not found at $endpoint"
           return 1
       end
 
       if type -q rex-rune
           if test "$host" = "jaylen@server.netbird.selfhosted"
               set -l encoded_host (string replace -a '@' '%40' -- "$endpoint")
-              command rex-rune "rex://session?host=$encoded_host&session=$session_id" >/dev/null 2>&1 &
+              command rex-rune "rex://session?host=$encoded_host&session=$session_id&tab=$window_id" >/dev/null 2>&1 &
               disown
           else
-              command rex-rune --endpoint "$endpoint" --session "$session_id" >/dev/null 2>&1 &
+              command rex-rune --endpoint "$endpoint" --session "$session_id" --block "$block_id" >/dev/null 2>&1 &
               disown
           end
       else
-          echo "Session: $session_label ($session_id)"
+          echo "Console: $tab_label ($window_id)"
           echo "Endpoint: $endpoint"
-          command rex -S "$endpoint" --autostart=false capture -s "$session_id" --trim | tail -n 50
+          command rex -S "$endpoint" --autostart=false capture -s "$session_id" -b "$block_id" --trim | tail -n 50
       end
     '';
 
