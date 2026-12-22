@@ -19,20 +19,31 @@ let
     }
     {
       collapsed = false;
-      endpoint = "ssh://${username}@192.168.50.188";
+      endpoint = "ssh://${username}@server.netbird.selfhosted";
       label = "Server";
     }
     {
       collapsed = false;
-      endpoint = "ssh://${username}@192.168.50.232";
+      endpoint = "ssh://${username}@server.netbird.selfhosted/run/minecraft/rex.sock";
+      label = "Minecraft";
+    }
+    {
+      collapsed = false;
+      endpoint = "ssh://${username}@compute.netbird.selfhosted";
       label = "Compute";
     }
     {
       collapsed = false;
-      endpoint = "ssh://${username}@192.168.50.239";
+      endpoint = "ssh://${username}@k3s-agent.netbird.selfhosted";
       label = "K3s-Agent";
     }
   ];
+
+  endpointMigrationsJson = builtins.toJSON {
+    "ssh://${username}@192.168.50.188" = "ssh://${username}@server.netbird.selfhosted";
+    "ssh://${username}@192.168.50.232" = "ssh://${username}@compute.netbird.selfhosted";
+    "ssh://${username}@192.168.50.239" = "ssh://${username}@k3s-agent.netbird.selfhosted";
+  };
 
   shortcutsJson = builtins.toJSON {
     shortcuts = [
@@ -192,6 +203,7 @@ in
     tmp_file="$(mktemp)"
     ${pkgs.jq}/bin/jq \
       --argjson default_hosts ${lib.escapeShellArg defaultHostsJson} \
+      --argjson migrations ${lib.escapeShellArg endpointMigrationsJson} \
       --argjson font_size ${toString fontSize} \
       --argjson pane_padding ${toString panePadding} \
       '
@@ -214,9 +226,26 @@ in
           toolbar: "always"
         })
       | .hosts = (
-          (.hosts // []) as $existing
+          (.hosts // [])
+          | map(.endpoint = ($migrations[.endpoint] // .endpoint))
+          | reduce .[] as $h ([]; if any(.[]; .endpoint == $h.endpoint) then . else . + [$h] end)
+          | . as $existing
           | $existing + ($default_hosts | map(select(.endpoint as $ep | ($existing | map(.endpoint) | index($ep)) == null)))
         )
+      | if .sessions then
+          .sessions = (
+            .sessions
+            | to_entries
+            | reduce .[] as $e ({};
+                if ($migrations | has($e.key)) then
+                  .[$migrations[$e.key]] //= $e.value
+                else
+                  .[$e.key] = $e.value
+                end
+              )
+          )
+        else . end
+      | if .last_host then .last_host = ($migrations[.last_host] // .last_host) else . end
       ' "$cfg_file" > "$tmp_file" && mv "$tmp_file" "$cfg_file"
   '';
 }

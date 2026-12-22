@@ -112,6 +112,8 @@ _: {
         # Allowlist TCPShield CNAME targets used by play.itsjaylen.com (Minecraft)
         "@@||tcpshield.net^"
         "@@||tcpshield.com^"
+        # Allowlist AWS IP check used by AIOStreams' built-in proxy (blocking it resolves to 0.0.0.0 -> local Traefik self-signed TLS)
+        "@@||checkip.amazonaws.com^"
         "||ads.example.com^"
         "||trackers.example.org^"
       ];

@@ -38,37 +38,58 @@ _:
       set -l target $argv[1]
       set -l host $argv[2]
       if test -z "$host"
-          set host "jaylen@192.168.50.188"
+          set host "jaylen@server.netbird.selfhosted"
       end
 
+      set -l endpoint "ssh://$host/run/minecraft/rex.sock"
+      set -l sessions_json (command rex -S "$endpoint" --autostart=false ls --json 2>/dev/null)
+      if test $status -ne 0
+          echo "Could not reach Minecraft Rex server at $endpoint"
+          return 1
+      end
+
+      set -l session_label ""
       if test -z "$target"
-          set -l sockets (command ssh $host 'find /run/minecraft -maxdepth 1 -type s -name "*.sock" 2>/dev/null | sort')
-          if test (count $sockets) -eq 0
-              echo "No active sockets found in /run/minecraft on $host"
+          set -l labels (printf '%s' "$sessions_json" | jq -r '.sessions[]?.label')
+          if test (count $labels) -eq 0
+              echo "No active Minecraft sessions at $endpoint"
               return 1
-          else if test (count $sockets) -eq 1
-              set target $sockets[1]
+          else if test (count $labels) -eq 1
+              set session_label $labels[1]
           else if type -q fzf
-              set target (printf "%s\n" $sockets | fzf --prompt="tmux socket ($host)> " --height=40% --reverse)
-              if test -z "$target"
+              set session_label (printf "%s\n" $labels | fzf --prompt="minecraft rex ($host)> " --height=40% --reverse)
+              if test -z "$session_label"
                   return 0
               end
           else
-              echo "Multiple sockets found on $host:"
-              printf "  %s\n" $sockets
-              echo "Usage: sock <name-or-path> [host]"
+              echo "Multiple Minecraft sessions found at $endpoint:"
+              printf "  %s\n" $labels
+              echo "Usage: sock <session> [user@host]"
               return 1
           end
-      else if not string match -q '/*' -- "$target"
-          set target (string replace -r '\.sock$' "" -- "$target")
-          set target "/run/minecraft/$target.sock"
+      else
+          set session_label $target
       end
 
-      echo "Attaching to $target on $host (Ctrl+b d to detach)..."
-      if type -q kitten; and test -n "$KITTY_WINDOW_ID"
-          kitten ssh -t $host tmux -S "$target" attach
+      set -l session_id (printf '%s' "$sessions_json" | jq -r --arg label "$session_label" '.sessions[]? | select(.label == $label or .session_id == $label) | .session_id' | head -n 1)
+      if test -z "$session_id"
+          echo "Minecraft session '$session_label' not found at $endpoint"
+          return 1
+      end
+
+      if type -q rex-rune
+          if test "$host" = "jaylen@server.netbird.selfhosted"
+              set -l encoded_host (string replace -a '@' '%40' -- "$endpoint")
+              command rex-rune "rex://session?host=$encoded_host&session=$session_id" >/dev/null 2>&1 &
+              disown
+          else
+              command rex-rune --endpoint "$endpoint" --session "$session_id" >/dev/null 2>&1 &
+              disown
+          end
       else
-          command ssh -t $host tmux -S "$target" attach
+          echo "Session: $session_label ($session_id)"
+          echo "Endpoint: $endpoint"
+          command rex -S "$endpoint" --autostart=false capture -s "$session_id" --trim | tail -n 50
       end
     '';
 

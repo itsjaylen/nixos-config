@@ -41,6 +41,21 @@ in
       SETTINGS_REFRESH_INTERVAL = 0;
       REGEX_FILTER_ACCESS = "all";
       SEL_SYNC_ACCESS = "all";
+
+      # Declaratively enable AIOStreams' built-in single-IP stream proxy (/api/v1/proxy/...)
+      # so multiplayer Dream Displays watch parties (and all streams) egress through this
+      # server's single IP instead of triggering multi-IP debrid limits.
+      # Matching DEFAULT_PROXY_CREDENTIALS / FORCE_PROXY_CREDENTIALS are stored in SOPS
+      # `secrets/server/apps.yaml` under `aiostreams/env` (reusing AIOSTREAMS_AUTH).
+      DEFAULT_PROXY_ENABLED = true;
+      DEFAULT_PROXY_ID = "builtin";
+      DEFAULT_PROXY_URL = "https://aiostreams.itsjaylen.com";
+      DEFAULT_PROXY_PUBLIC_URL = "https://aiostreams.itsjaylen.com";
+
+      FORCE_PROXY_ENABLED = true;
+      FORCE_PROXY_ID = "builtin";
+      FORCE_PROXY_URL = "https://aiostreams.itsjaylen.com";
+      FORCE_PROXY_PUBLIC_URL = "https://aiostreams.itsjaylen.com";
     };
 
     # Secret bootstrap variables (SECRET_KEY, optional AIOSTREAMS_AUTH) from SOPS

@@ -59,6 +59,11 @@ _:
       };
 
       # NetBird mesh hosts (DNS suffix: netbird.selfhosted)
+      "*.netbird.selfhosted" = {
+        User = "jaylen";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
       "server" = {
         HostName = "server.netbird.selfhosted";
         User = "jaylen";

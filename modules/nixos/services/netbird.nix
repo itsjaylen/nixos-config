@@ -102,5 +102,31 @@ in
     };
 
     networking.firewall.trustedInterfaces = [ cfg.interface ];
+
+    # Pre-trust NetBird mesh peers' SSH host keys so non-interactive SSH
+    # clients (e.g. rex-rune with StrictHostKeyChecking=yes) work without
+    # manual ~/.ssh/known_hosts bootstrapping on every host.
+    programs.ssh.knownHosts = {
+      "netbird-server" = {
+        hostNames = [ "server.netbird.selfhosted" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE/0NnftI6sYxO1mAeJrTlAnj3bqqgFtXoWiqGP2lokb";
+      };
+      "netbird-compute" = {
+        hostNames = [ "compute.netbird.selfhosted" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINUsZg4CEYxqgLPAx9lQ/b8FS9ylsXuuhK5aEy2FiHGH";
+      };
+      "netbird-k3s-agent" = {
+        hostNames = [ "k3s-agent.netbird.selfhosted" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICPwWx+1/EOctl0xmz7YdDb8asPodFnsV0AKpDs6WRm7";
+      };
+      "netbird-desktop" = {
+        hostNames = [ "desktop.netbird.selfhosted" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJxyx0FSFYx9zz1ZJ4h9btLZjWIqyAPnQvJQjEQtIVD5";
+      };
+      "netbird-laptop" = {
+        hostNames = [ "laptop.netbird.selfhosted" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPONrTIkfNGsMQpGHoVrprPssXc6d2uFZC2mPIU64LOV";
+      };
+    };
   };
 }
