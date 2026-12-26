@@ -51,7 +51,21 @@
     flake = "/home/${username}/nixos-config";
   };
 
-  programs.tack.enable = true;
+  programs.tack = {
+    enable = true;
+    nixConfTokens = true;
+    # Also bake in the default so existing Wayland/Fish shells pick it up
+    # immediately after a switch without requiring a full re-login.
+    package = pkgs.symlinkJoin {
+      name = "tack";
+      paths = [ pkgs.tack ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/tack \
+          --set-default TACK_NIX_CONF_TOKENS 1
+      '';
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     wget

@@ -406,3 +406,32 @@ spec:
         - name: qbittorrent-external
           port: 8090
   tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backrest-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 9898
+      targetPort: 9898
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: backrest
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`backrest.arpa`)
+      kind: Rule
+      services:
+        - name: backrest-external
+          port: 9898
+  tls: {}

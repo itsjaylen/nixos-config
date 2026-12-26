@@ -3,60 +3,136 @@
 # nix reads pins.lock.json
 # this file drives tack update
 
-# shorturl schemes
-# scheme rest expands rest into {path}
-[shorturls]
-# gh = "github:{path}"
-
-# all_follow maps input names at every depth to the top-level pin they follow
-# opt out per-input with exclude_follow, scope with flake: or tack:
 [all_follow]
-# nixpkgs = "nixpkgs"
-# nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
+nixpkgs = "nixpkgs"
 
-# recursively omit selected upstream inputs from every top-level pin
-[omit_inputs]
-# names = ["flake-compat", "tack:cachix"]
-
-# signers name the public keys pins can require, as an ssh key line, an
-# armored pgp key, a file under .tack holding either, or an array of those.
-# `tack signer add <name> --github <user>` fills one in from GitHub
-[signers]
-# alice = "ssh-ed25519 AAAA..."
-
-# default fetch_mode for fetch pins ("eval" or "build")
-# [tack]
-# fetch_mode = "build"
-# type = "fetch"
-
-# inputs.<name> fields
-#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
-#   type            flake (default), fetch, or fixed, overrides [tack] type
-#   flake           legacy false means type = "fetch"
-#   follows         { child = "pin" } immediate-input override map, or a
-#                   "pin/input" string in place of every other field to make
-#                   this pin that input
-#   exclude_follow  all_follow names to skip, flake:/tack: scoped or *
-#   omit_inputs     upstream input names to omit recursively for this pin
-#   keep_inputs     omitted input names to allow recursively for this pin
-#   dir             subdir holding flake.nix
-#   submodules      fetch git submodules
-#   unpack          fixed-only tarball or file
-#   fetch_mode      fetch-only "eval" (default) or "build" to defer fetching to build time
-#   signers         names from [signers], one of whom must have signed the locked commit
-#   patches         patch urls or files relative to this dir, applied in order
-#   tag             follow the newest tag like "v{version}", where {version} is numbers
-#                   joined by `.` `-` or `_`, so non-numeric tags like "v2.1-rc1" are
-#                   skipped, needs a github, gitlab or network git url with
-#                   no ref or rev, not file://, or for a fixed pin a release
-#                   download url naming the asset with {tag} or {version}. a trailing
-#                   * matches anything after, like a build hash in "b{version}-*". a
-#                   named placeholder like {commit} matches letters and digits and can
-#                   also be used in the url
-#   tags_from       fixed-only repo url or http(s) page to read tag's tags from, for an
-#                   asset that isn't a release download
 [inputs]
 
+# Core
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+
+[inputs.deploy-rs]
+url = "github:serokell/deploy-rs"
+
+[inputs.bootvine]
+url = "git+https://codeberg.org/wvhulle/bootvine"
+
+[inputs.microvm]
+url = "github:astro/microvm.nix"
+
+[inputs.nix-index-database]
+url = "github:nix-community/nix-index-database"
+
+[inputs.winchain]
+url = "github:bytez1337/winchain"
+exclude_follow = ["nixpkgs"]
+
+# Binary-cached / upstream-pinned flakes (keep their own nixpkgs to preserve cache hits)
+[inputs.chaotic]
+url = "github:chaotic-cx/nyx/nyxpkgs-unstable"
+exclude_follow = ["nixpkgs"]
+
+[inputs.umbriel]
+url = "github:noctalia-dev/umbriel/cachix"
+exclude_follow = ["nixpkgs"]
+
+[inputs.luciole]
+url = "github:noctalia-dev/luciole/cachix"
+exclude_follow = ["nixpkgs"]
+
+[inputs.zen-browser]
+url = "github:0xc000022070/zen-browser-flake/beta"
+exclude_follow = ["nixpkgs"]
+
+[inputs.nix-flatpak]
+url = "github:gmodena/nix-flatpak"
+exclude_follow = ["nixpkgs"]
+
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+exclude_follow = ["nixpkgs"]
+
+[inputs.rex-rune]
+url = "github:shuv1337/rex-rune"
+exclude_follow = ["nixpkgs"]
+
+# Desktop apps & theming
+[inputs.arctis-sound-manager]
+url = "github:loteran/Arctis-Sound-Manager"
+dir = "nix"
+
+[inputs.amethyst-mod-manager]
+url = "github:ChrisDKN/Amethyst-Mod-Manager"
+exclude_follow = ["nixpkgs"]
+
+[inputs.spicetify-nix]
+url = "github:Gerg-L/spicetify-nix"
+
+[inputs.niri-session-manager]
+url = "github:MTeaHead/niri-session-manager"
+
+[inputs.piri]
+url = "github:Asthestarsfalll/piri"
+
+[inputs.elden-ring-convergence]
+url = "github:ruzbyte/elden-ring-convergence-flake"
+
+[inputs.community-umbriel-shaders]
+url = "github:noctalia-dev/community-umbriel-shaders"
+type = "fetch"
+
+[inputs.ogkm-experimental]
+url = "github:kakra/ogkm-experimental"
+type = "fetch"
+
+[inputs.maple-mono]
+url = "github:subframe7536/maple-font?ref=v7.8"
+type = "fetch"
+
+# Discord Phoenix & Sunbird
 [inputs.discord-phoenix-pr]
 url = "github:NixOS/nixpkgs?ref=pull/600743/head"
 type = "fetch"
+
+[inputs.sunbird]
+url = "github:sunbird-tools/sunbird"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.sunbird-loader]
+url = "https://github.com/sunbird-tools/sunbird/releases/download/{tag}/libphoenix-linux-x86_64.so"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+
+# Server & self-hosted services
+[inputs.nix-minecraft]
+url = "github:Infinidoge/nix-minecraft"
+
+[inputs.rustlog]
+url = "git+https://github.com/Julia-Roman/rustlog?ref=firehose"
+type = "fetch"
+submodules = true
+
+[inputs.twitch-event-listener]
+url = "git+https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git"
+
+[inputs.aiometadata]
+url = "github:itsjaylen/aiometadata"
+
+[inputs.aiostreams]
+url = "github:itsjaylen/AIOStreams"
+
+# LAN-only Gitea repos (use `tack update --exclude=ingestgo --exclude=fmm` when off LAN)
+[inputs.ingestgo]
+url = "git+http://192.168.50.188:3000/itsjaylen/ingestgo.git?ref=v2"
+
+[inputs.fmm]
+url = "git+http://192.168.50.188:3000/itsjaylen/FactorioModManager.git?ref=dev"

@@ -11,6 +11,7 @@ let
 in
 {
   imports = [
+    inputs.luciole.nixosModules.default
     inputs.niri-session-manager.nixosModules.niri-session-manager
     inputs.umbriel.nixosModules.default
   ];
@@ -27,6 +28,7 @@ in
       mode = "0400";
     };
 
+    programs.luciole.enable = true;
     programs.niri.enable = true;
     programs.umbriel.enable = true;
     programs.xwayland.enable = true;
@@ -63,7 +65,6 @@ in
 
     environment.systemPackages = with pkgs; [
       xwayland-satellite
-      kdePackages.dolphin
       kdePackages.kio
       kdePackages.kio-extras
       libnotify
@@ -87,6 +88,7 @@ in
             pkgs.xdg-desktop-portal-hyprland
             pkgs.xdg-desktop-portal-gtk
           ]
+          ++ lib.optional (config.programs.luciole.package != null) config.programs.luciole.package
           ++ lib.optional (
             config.programs.umbriel.portalPackage != null
           ) config.programs.umbriel.portalPackage
@@ -95,6 +97,10 @@ in
           niri = lib.mkForce {
             default = [
               "hyprland"
+              "gtk"
+            ];
+            "org.freedesktop.impl.portal.FileChooser" = [
+              "luciole"
               "gtk"
             ];
             "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];

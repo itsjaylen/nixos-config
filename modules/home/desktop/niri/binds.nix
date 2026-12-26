@@ -165,7 +165,7 @@
       Mod+Print { spawn-sh "noctalia msg screenshot-region"; }
       Print { spawn "$HOME/.config/niri/scripts/uploader.sh" "--fast"; }
       Mod+Ctrl+V { spawn-sh "noctalia msg panel-toggle clipboard"; }
-      Mod+E { spawn "dolphin"; }
+      Mod+E { spawn "luciole"; }
 
       // Save Replay Clip (Alt + F10) + Send Desktop Notification
       Alt+F10 { spawn "sh" "-c" "killall -SIGUSR1 gpu-screen-recorder && notify-send 'GPU Screen Recorder' 'Replay clip saved!' -i video-x-generic"; }

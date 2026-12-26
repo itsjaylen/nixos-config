@@ -1,6 +1,7 @@
 { ... }:
 {
   imports = [
+    ./backrest.nix
     ./clickhouse.nix
     ./filebrowser.nix
     ./garage.nix

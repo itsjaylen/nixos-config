@@ -15,7 +15,10 @@
       partuuid = "36d12ef2-c336-4656-98f2-25b3f98a7469";
     };
 
-    hardware.nvidia.enable = true;
+    hardware = {
+      arctis.enable = true;
+      nvidia.enable = true;
+    };
 
     services = {
       # Desktop is faster locally than compute; keep the LAN ncps binary cache

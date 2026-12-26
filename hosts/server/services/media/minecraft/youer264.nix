@@ -38,54 +38,54 @@ let
       url = "https://github.com/TCPShield/RealIP/releases/download/2.8.1/TCPShield-2.8.1.jar";
       sha512 = "sha512-wB4COs8nDOBXyZJap5c8X4L2GcnXmcln+bIs/jTt4XJAY/ETU7FwzpsOfFbXnVEXM6SBf/NiJMRnKJ9MgTUzKw==";
     };
-    "nochatreports.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/XRJBgd3p/versions/4f2MN2uC/NoChatReports-2.7.9.jar";
-      sha512 = "sha512-Wi/WK8in2hdxwNzkhp7A0/IbrZDo5iHbFJFXcznJ0mJqehSbiew6xnXYhYnrljSkr04Bs8WAkBOYQ3jWF101MA==";
+    "freedomchat.jar" = mkEntry {
+      url = "https://cdn.modrinth.com/data/MubyTbnA/versions/aZLwxxrt/FreedomChat-Paper-1.7.12.jar";
+      sha512 = "8a44793d508e3c5c4210a621357b5474babc47aa19dcb7872d5f41d4a8cc99f3d7a92613921851ea27c16541f1ca0c2bf3a87016701ad9705c43b164cfd3f19b";
     };
     "viaversion.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/a5p10gdt/ViaVersion-5.13.3-SNAPSHOT.jar";
-      sha512 = "809703a86d56b088bbe3b131a38bee714fa8766d36ebaf741c1f70c0447ebbf12dc7ce958d32601255580016df7b7788f3aadaf132159881d7acf9f61196d12a";
+      url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/yap6CnHG/ViaVersion-5.13.3-SNAPSHOT.jar";
+      sha512 = "b7978af56628ff3e1be0841bcda170a5e66a584cf1921060cb877f6dbabd45b412272bc628ff32b82fae1485905f5e7cf624407ef48a18b64aad06718e24dc57";
     };
     "viabackwards.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/dEwi3U1a/ViaBackwards-5.13.2.jar";
-      sha512 = "6ac2e023ece0e9b2d4a5400fe2ca48a899a5049b5a446e2bdcc0b4e3b9d5f7167b47e546f5ca755e54dbb3ae1265ecf85f75350c5da915bd7ff38fde3749c33b";
+      url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/O8EZdb5u/ViaBackwards-5.13.3-SNAPSHOT.jar";
+      sha512 = "ba1e29be33c361776ec6ff11d8086db1d796ae399b754bf093ec8db81844dfc7a7efffd200124d22bcfdcbe647b4a962473ed8b7dad70b2ed41753e7868a3c77";
     };
     "all-in-one-veinminer.jar" = mkEntry {
       url = "https://cdn.modrinth.com/data/nUay74Bn/versions/NbJBoTI7/all-in-one-veinminer-treefeller-1.1.8.1.jar";
       sha512 = "004fe8b0c4a4affc945cb8def30d1329fd6dd0add18d136b34419989cffc18cfb2a2ae6fa45ead093488d71a37c44b6581308d6c107aa77bf67d4c9124874b29";
     };
     "auraskills.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/uDdZAVls/versions/hALUURBn/AuraSkills-2.4.1.jar";
-      sha512 = "de7faa77740ef6518c7d13f09f9ae68c27cb8cd3d1675982daf455a4af08ed556f3acf55d229e1ea9ebef3bc19e153e001e1aa32346f08f3ad366631e5921379";
+      url = "https://cdn.modrinth.com/data/uDdZAVls/versions/SBBKhB53/AuraSkills-2.4.2.jar";
+      sha512 = "378671a5529b8a294aa000291b5004e3e31af6da4738b6fb0f377e1cf1d13f687082758afc8ea66595a406b43f907aa0073027c671a3e6ca510d00961dec2e41";
     };
     "imageframe.jar" = mkEntry {
-      url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/6krhHOy4/ImageFrame-2026.1.6.0.jar";
-      sha512 = "ac4ff0eba72ebdfcf4fa93a4075a97071cb3d2201d60a441d5baa71d073aa27d247fc1a4c4b6d9422a9039a8f1b5a9c16b1e84418cfb03c17082987159714520";
+      url = "https://cdn.modrinth.com/data/lJFOpcEj/versions/mrtB9T1R/ImageFrame-2026.1.7.0.jar";
+      sha512 = "64df8e91d359b9ade4dc2342d201a49afaf0c47a440eba6c4cab59172c768ca79d724d65c9357e10b45a55281f7b714585a9821e57c733c2f173d42c27809601";
     };
     # Paper plugin wrappers for Jodek's packs register AdventureComponent-titled
     # embedded datapacks, which crashes Youer's NeoForge ResourcePackLoader before
     # CraftRegistry initializes; use the datapack .zips below instead.
     "lib-5555ff.jar" = mkEntry {
       enable = false;
-      url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/eXu2I7pp/lib-5555ff-v1.4.1-paper.jar";
-      sha512 = "a8a235447c21aab94018150d7386373809765719fdb5137f26f3b4947e98af9fe78f8a4aacbbd55c35b4d194e926575467b85468a41d393451e2907608b92f11";
+      url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/tncU28we/lib-5555ff-v1.4.2-paper.jar";
+      sha512 = "69b0c8c6219f00a0f481f94e5310b1fb58da2baf0a80237bdadfd819e36bb4e9665583799db79dc11c8ae65774a0bd0d2b4ee89e960ec2ab98860811a266d9a2";
     };
     "mob-heads.jar" = mkEntry {
       enable = false;
-      url = "https://cdn.modrinth.com/data/82uI0waE/versions/MysVJQn4/mob-heads-v5.6.0-paper.jar";
-      sha512 = "a6c497d70972b673e804a5589179520438a00ca3673548c99b5adfc0fd85d579f7eb28d1ac92c84b4a3973e98b3850f30b28ee57e645afac6f3847bcd73b887d";
+      url = "https://cdn.modrinth.com/data/82uI0waE/versions/eNSkmzYg/mob-heads-v5.6.1-paper.jar";
+      sha512 = "b15bfe7616f4bfd7112405753376aa91477ad757a8e948b43e944a5559654c450e00a5f7fccfe0a6574677b2e591215d325c66e8f662b5cfcf49855b5105b545";
     };
   };
 
   # Declarative world datapacks (set `enable = false;` to disable without removing):
   datapacks = {
     "5555ff-lib.zip" = mkEntry {
-      url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/ufk1gZEw/5555ff-lib-v1.4.1.zip";
-      sha512 = "74a17e9b8fffbf402d3ead2a33aaa1528f6980eb5bc5cd78ea7d77172ddd4ec4c118a72faddfbe5525cde970bed0366d7ddc81f60536e05e36aaa2b6ca2d96a5";
+      url = "https://cdn.modrinth.com/data/Lr1LVAwO/versions/FgnWUQee/5555ff-lib-v1.4.2.zip";
+      sha512 = "b767b833937819e1b9a2d00a4574b285e017ae78dae22be29c498450d7cffa3db80b9df09a7b90aebe44b0ce3e21f43f5947c31342feb0cb62fef35f22933ffa";
     };
     "mob-heads.zip" = mkEntry {
-      url = "https://cdn.modrinth.com/data/82uI0waE/versions/h0pMis7G/mob-heads-v5.6.0.zip";
-      sha512 = "ba84be35bbcc24a4890fea02e7b62f6895836fde1c90a259cff0e892a5c82142b3a72aeeeb8d2bd37481f35f1d97b5ec3f07878c7260c8e7a0545cb9df1deafe";
+      url = "https://cdn.modrinth.com/data/82uI0waE/versions/lJ3I6L0P/mob-heads-v5.6.1.zip";
+      sha512 = "7962af6f7dbf7c79f2f005e6b0f1b95ff15a371133f5d28ea901222aa0f93e8285b7247a04354e2bff16143e75299d147d56059d4b485b7df71a230f3013a22c";
     };
     "sleep.zip" = mkEntry {
       url = "https://cdn.modrinth.com/data/WTzuSu8P/versions/VLuNTtf8/sleep-v4.5.2.zip";

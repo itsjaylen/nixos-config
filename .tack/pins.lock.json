@@ -1,6 +1,114 @@
 {
   "$declared": {
-    "discord-phoenix-pr": "github:NixOS/nixpkgs?ref=pull/600743/head"
+    "aiometadata": "github:itsjaylen/aiometadata",
+    "aiostreams": "github:itsjaylen/AIOStreams",
+    "amethyst-mod-manager": "github:ChrisDKN/Amethyst-Mod-Manager",
+    "arctis-sound-manager": "github:loteran/Arctis-Sound-Manager",
+    "bootvine": "git+https://codeberg.org/wvhulle/bootvine",
+    "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
+    "community-umbriel-shaders": "github:noctalia-dev/community-umbriel-shaders",
+    "deploy-rs": "github:serokell/deploy-rs",
+    "discord-phoenix-pr": "github:NixOS/nixpkgs?ref=pull/600743/head",
+    "elden-ring-convergence": "github:ruzbyte/elden-ring-convergence-flake",
+    "fmm": "git+http://192.168.50.188:3000/itsjaylen/FactorioModManager.git?ref=dev",
+    "home-manager": "github:nix-community/home-manager",
+    "ingestgo": "git+http://192.168.50.188:3000/itsjaylen/ingestgo.git?ref=v2",
+    "luciole": "github:noctalia-dev/luciole/cachix",
+    "maple-mono": "github:subframe7536/maple-font?ref=v7.8",
+    "microvm": "github:astro/microvm.nix",
+    "niri-session-manager": "github:MTeaHead/niri-session-manager",
+    "nix-flatpak": "github:gmodena/nix-flatpak",
+    "nix-index-database": "github:nix-community/nix-index-database",
+    "nix-minecraft": "github:Infinidoge/nix-minecraft",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "ogkm-experimental": "github:kakra/ogkm-experimental",
+    "piri": "github:Asthestarsfalll/piri",
+    "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
+    "rex-rune": "github:shuv1337/rex-rune",
+    "rustlog": "git+https://github.com/Julia-Roman/rustlog?ref=firehose",
+    "sops-nix": "github:Mic92/sops-nix",
+    "spicetify-nix": "github:Gerg-L/spicetify-nix",
+    "sunbird": "github:sunbird-tools/sunbird",
+    "sunbird-loader": "https://github.com/sunbird-tools/sunbird/releases/download/{tag}/libphoenix-linux-x86_64.so",
+    "twitch-event-listener": "git+https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git",
+    "umbriel": "github:noctalia-dev/umbriel/cachix",
+    "winchain": "github:bytez1337/winchain",
+    "zen-browser": "github:0xc000022070/zen-browser-flake/beta"
+  },
+  "aiometadata": {
+    "type": "github",
+    "owner": "itsjaylen",
+    "repo": "aiometadata",
+    "rev": "06c4ad0b1e2a0fbcd92df0b5fc68cfded07de778",
+    "narHash": "sha256-Fmn46U+F4ScMr2d3Ky+En3bWm3J8gvLG3SIyQ6hF15s=",
+    "lastModified": 1798146187,
+    "public": true
+  },
+  "aiostreams": {
+    "type": "github",
+    "owner": "itsjaylen",
+    "repo": "AIOStreams",
+    "rev": "b0565bc52bcfbc47b1f4e8defbd14de39969bb82",
+    "narHash": "sha256-RQvvf7wKlqq8np3gAouO7TuXZuwin8qqpRGgFx/f5QE=",
+    "lastModified": 1798174701,
+    "public": true
+  },
+  "amethyst-mod-manager": {
+    "type": "github",
+    "owner": "ChrisDKN",
+    "repo": "Amethyst-Mod-Manager",
+    "rev": "7b2ccf3695cce3267e25d5faf169f02dad4bf638",
+    "narHash": "sha256-EzeJ+r2Kv/TyU3+hL9+OTQ5lHuaSWSH0VAUvDQc7XOE=",
+    "lastModified": 1798117259,
+    "public": true
+  },
+  "arctis-sound-manager": {
+    "type": "github",
+    "owner": "loteran",
+    "repo": "Arctis-Sound-Manager",
+    "rev": "5099f4d3432971c24b6212757f6b36445af53015",
+    "narHash": "sha256-FijdtSozOuUTKx9ZC1OZPcTk/9FC/jvNvvsp6u5556w=",
+    "lastModified": 1798272620,
+    "public": true
+  },
+  "bootvine": {
+    "type": "git",
+    "url": "https://codeberg.org/wvhulle/bootvine",
+    "ref": "HEAD",
+    "rev": "6f4d7ccc07c740f08e863e6a4b1ac81137b02825",
+    "narHash": "sha256-SuxqOBAbERZLHlXMtaRoHf6+jsOpDfC/1tNfSMnVAjs=",
+    "lastModified": 1798070470
+  },
+  "chaotic": {
+    "type": "github",
+    "owner": "chaotic-cx",
+    "repo": "nyx",
+    "rev": "67359755c42ac613e66fde6678ae38dfbaada062",
+    "narHash": "sha256-81/Ly1WBAFn4yGXlW3pB2ngqM+4u1oRGnUr8cy+/hxk=",
+    "lastModified": 1798201242,
+    "public": true
+  },
+  "community-umbriel-shaders": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "community-umbriel-shaders",
+    "rev": "3b373b2a04a1976ca434c41a808c27726f07e41b",
+    "narHash": "sha256-Wjxj7IbXrwdJBMudJkEHvASnsoAvaXze5q3HfoMyars=",
+    "lastModified": 1798144401,
+    "archive": {
+      "hash": "sha256-3L5iuPVcXltO+Pk/3sr3Y7UuNtIMQEDaqoxphR3lwq0=",
+      "outHash": "sha256-F6TydiKfjgCUvXlYQGRHjrpo0x9/pdsNUF9XkAlWIQE="
+    },
+    "public": true
+  },
+  "deploy-rs": {
+    "type": "github",
+    "owner": "serokell",
+    "repo": "deploy-rs",
+    "rev": "0ce0cab976b2b9fad4ebbe21d366300830f4a67a",
+    "narHash": "sha256-kGDkmMIvKt7Kiq3tzIa+iHVVG2SPH+6tNcbm57sp65U=",
+    "lastModified": 1798042246,
+    "public": true
   },
   "discord-phoenix-pr": {
     "type": "github",
@@ -13,6 +121,238 @@
       "hash": "sha256-5vt/gfoCmApUkr1aesctB/sL3jfNFtKIDyQZaNH2ES4=",
       "outHash": "sha256-QXJ22KXRL7aRRlia13dQ5NcID5XIpHeu9k5HCA5eozo="
     },
+    "public": true
+  },
+  "elden-ring-convergence": {
+    "type": "github",
+    "owner": "ruzbyte",
+    "repo": "elden-ring-convergence-flake",
+    "rev": "a9b4defe124cc057371618f26d3d413a1000f03d",
+    "narHash": "sha256-8nCSO/Q27891Wm72RWSXLSKcMWwU+O3lXODX5XWPU8k=",
+    "lastModified": 1785259810,
+    "public": true
+  },
+  "fmm": {
+    "type": "git",
+    "url": "http://192.168.50.188:3000/itsjaylen/FactorioModManager.git",
+    "ref": "refs/heads/dev",
+    "rev": "a6e4714b500a122465ac20995ddb0b7bb94647bb",
+    "narHash": "sha256-6ZCJjSt4fWNCPX9vWGjRmnLl6jAtc03EAINoxcUU75o=",
+    "lastModified": 1796964757
+  },
+  "home-manager": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "home-manager",
+    "rev": "b6cc56a63aff4bbf35f9b147820d3ff55a4acdce",
+    "narHash": "sha256-yM6W4sQ/zq3zhPxuGWHf+3YWEmdH2kLDiOzrBLToFt4=",
+    "lastModified": 1798249372,
+    "public": true
+  },
+  "ingestgo": {
+    "type": "git",
+    "url": "http://192.168.50.188:3000/itsjaylen/ingestgo.git",
+    "ref": "refs/heads/v2",
+    "rev": "3f5f4d863861af87f68811829a96fcfdc8060f9e",
+    "narHash": "sha256-RI1Ie4GbILlXJCPF1XG9RFK572TpkDHivVLp1+Pegds=",
+    "lastModified": 1795803875
+  },
+  "luciole": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "luciole",
+    "rev": "868397dbc46871925cf61e6501437ea791fab099",
+    "narHash": "sha256-FaQpzcTto38SpXL+nk+0UaopqLKWkeVrcOqocaT6X+Q=",
+    "lastModified": 1798255337,
+    "public": true
+  },
+  "maple-mono": {
+    "type": "github",
+    "owner": "subframe7536",
+    "repo": "maple-font",
+    "rev": "db9e5663600d526f1e63c11e62d9944322e178dd",
+    "narHash": "sha256-I3i7u6/g3CYICiSUuATIJ16zow7Prv1qb0jGDgLcA1Q=",
+    "lastModified": 1760760830,
+    "archive": {
+      "hash": "sha256-Ey8arktqQ6wINRMMpxKCpRFuDd+wnTty0gObvUjnrrU=",
+      "outHash": "sha256-FLTIY30nsQlAegz9YWrCveEHDwjZEi26eI0MGHmvlu4="
+    },
+    "public": true
+  },
+  "microvm": {
+    "type": "github",
+    "owner": "astro",
+    "repo": "microvm.nix",
+    "rev": "2439516f8a0021296b2ffc10d5cd67f984263ae8",
+    "narHash": "sha256-GwexaK7LLtI1jiKCI2K31xhmishSUhwZUXqPcvJS9ng=",
+    "lastModified": 1798140963,
+    "public": true
+  },
+  "niri-session-manager": {
+    "type": "github",
+    "owner": "MTeaHead",
+    "repo": "niri-session-manager",
+    "rev": "2d9ae35bb654ad0cdc5f646e5fee446bf3af083c",
+    "narHash": "sha256-5itrK5V9ZHGKIjKODTcneAanvs021Bk0CBJxBYRPaMs=",
+    "lastModified": 1753450115,
+    "public": true
+  },
+  "nix-flatpak": {
+    "type": "github",
+    "owner": "gmodena",
+    "repo": "nix-flatpak",
+    "rev": "02656785ab214fa1c9655f1beaaf0269eeeec2ca",
+    "narHash": "sha256-f7Z4PmfnRxf7+37NN48ep+KsQauGtL5REE99pJtMNp8=",
+    "lastModified": 1791644268,
+    "public": true
+  },
+  "nix-index-database": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "nix-index-database",
+    "rev": "4894db370ace3c3b695b176365a012301beff053",
+    "narHash": "sha256-Bv8nKtl0ILD7Eat593E3jH4DOqHkiimDMb+G9YbQN5A=",
+    "lastModified": 1797756384,
+    "public": true
+  },
+  "nix-minecraft": {
+    "type": "github",
+    "owner": "Infinidoge",
+    "repo": "nix-minecraft",
+    "rev": "abcef6fce6842a1b700353b9f2b8475dcace68b1",
+    "narHash": "sha256-kLRAzOJAoTb6i7/A9533dB0rZDeZPk1TegBiVXnK88c=",
+    "lastModified": 1798263060,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+    "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+    "lastModified": 1798133650,
+    "public": true
+  },
+  "ogkm-experimental": {
+    "type": "github",
+    "owner": "kakra",
+    "repo": "ogkm-experimental",
+    "rev": "f9efd514e54082a44b357a786748c008f54f1df9",
+    "narHash": "sha256-3ebwV5hTaJi0QTFTTCPgmXKs1guU1B+EDhm7iRXc/OA=",
+    "lastModified": 1798229456,
+    "archive": {
+      "hash": "sha256-iHgTTJDy4TDOtk6l7a+jwHYxSFVMqdYsQSnx5FX5apw=",
+      "outHash": "sha256-nslTyYsrJkFBPs+Mv6MbpRFJObau+CQ9uO9Bw4TsVqM="
+    },
+    "public": true
+  },
+  "piri": {
+    "type": "github",
+    "owner": "Asthestarsfalll",
+    "repo": "piri",
+    "rev": "fdfa170eee55af03e21d3626901ad7f45c3a8197",
+    "narHash": "sha256-pEZYmm4iYpS+LEBrstUNfIgAZm1VlI2S+7W41BLhoGk=",
+    "lastModified": 1787823289,
+    "public": true
+  },
+  "rex": {
+    "type": "tarball",
+    "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz",
+    "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
+    "lastModified": 1796316660
+  },
+  "rex-rune": {
+    "type": "github",
+    "owner": "shuv1337",
+    "repo": "rex-rune",
+    "rev": "a44db8e9b59ce5968d441b4bdb237072507f92a5",
+    "narHash": "sha256-7FOQWUC00/dWdmBV1vtbDGH5Tsv9GC3Gp7jEQWJWpxQ=",
+    "lastModified": 1798256548,
+    "public": true
+  },
+  "rustlog": {
+    "type": "git",
+    "url": "https://github.com/Julia-Roman/rustlog",
+    "ref": "refs/heads/firehose",
+    "rev": "13214c11526a2d4e12cdf508a72eeb11c9a6c87a",
+    "narHash": "sha256-4MK0bARBeU+kmNMZHDigEDv0d8UOn8JiqPcfjUKnpL8=",
+    "lastModified": 1788643337,
+    "submodules": true
+  },
+  "sops-nix": {
+    "type": "github",
+    "owner": "Mic92",
+    "repo": "sops-nix",
+    "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
+    "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
+    "lastModified": 1796704025,
+    "public": true
+  },
+  "spicetify-nix": {
+    "type": "github",
+    "owner": "Gerg-L",
+    "repo": "spicetify-nix",
+    "rev": "67e42004ace9d2f0b7ced130b0ee7ffd40ea88a9",
+    "narHash": "sha256-SSC3MIplF+aBU1MxF87WZVmNolPAfC3zJ1uSGX0pKBE=",
+    "lastModified": 1797760855,
+    "public": true
+  },
+  "sunbird": {
+    "type": "github",
+    "owner": "sunbird-tools",
+    "repo": "sunbird",
+    "rev": "836e0fd0b1f9fcd0f60eaea05a55f3182291bada",
+    "narHash": "sha256-U5NkjtJy0cnmqYkR2JHwun2n4jiFy0WAGQG3FcmqMSg=",
+    "lastModified": 1798247004,
+    "archive": {
+      "hash": "sha256-ulTVLgXZwUMf/1KQSth2V9igMWlbTh8jStJ0c0KuXC4=",
+      "outHash": "sha256-okSXiLg+icEOTlFcPFyN8+B4w95v02B3j9q+5A1JqQU="
+    },
+    "public": true,
+    "tag": "v0.8.8",
+    "version": "0.8.8"
+  },
+  "sunbird-loader": {
+    "type": "fixed",
+    "url": "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.8/libphoenix-linux-x86_64.so",
+    "sha256": "sha256-QgFrbj4eVytz9mU1rEaR+pLJOy29z207FOHxjli40Iw=",
+    "unpack": "file",
+    "tag": "v0.8.8",
+    "version": "0.8.8"
+  },
+  "twitch-event-listener": {
+    "type": "git",
+    "url": "https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git",
+    "ref": "HEAD",
+    "rev": "07c438f12fbf983307363f77eca6b0e6dee27268",
+    "narHash": "sha256-mqmZjZiN1lS60ybhBjkz/6Vj/2g0/G8tA2c9a9djtoU=",
+    "lastModified": 1798258077
+  },
+  "umbriel": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "umbriel",
+    "rev": "e7d7b6b0c2e0dd0f61c88a542850234d0198743e",
+    "narHash": "sha256-Jrw7gsUnM2bwjEkEwaPHIzl7TEk1DXJfCDcfQep9x5A=",
+    "lastModified": 1798273553,
+    "public": true
+  },
+  "winchain": {
+    "type": "github",
+    "owner": "bytez1337",
+    "repo": "winchain",
+    "rev": "69ca9641c7f5ecb62e1e7555ceab24ae251f3adc",
+    "narHash": "sha256-CN6Yj+avqK9iVD7RKugV4DhTf4tz2eEO/JDYTGu5+LY=",
+    "lastModified": 1796247268,
+    "public": true
+  },
+  "zen-browser": {
+    "type": "github",
+    "owner": "0xc000022070",
+    "repo": "zen-browser-flake",
+    "rev": "381367fc438b09f7b01c13d70a459e46ccdf4de5",
+    "narHash": "sha256-Lwo1QngGoScfLQkmcUl9FvT8jxcRMZJuJV9/oeZAXzY=",
+    "lastModified": 1798224762,
     "public": true
   }
 }

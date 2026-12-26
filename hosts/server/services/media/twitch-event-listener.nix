@@ -26,6 +26,7 @@ in
       web = {
         addr = "0.0.0.0:8026";
         trust_proxy = true;
+        log_requests = true;
       };
 
       rate_limit = {
@@ -36,8 +37,21 @@ in
         api_burst = 30;
       };
 
+      privacy = {
+        blocked_channels = [
+          "jaylencrazy1"
+          "jaylenbot"
+        ];
+        blocked_users = [
+          "jaylencrazy1"
+          "434935377"
+          "jaylenbot"
+          "100029373"
+        ];
+      };
+
       worker = {
-        concurrency = 3;
+        concurrency = 6;
         max_queue = 50;
         auto_refresh_interval = "6h";
       };

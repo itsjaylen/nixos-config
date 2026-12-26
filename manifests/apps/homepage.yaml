@@ -394,6 +394,11 @@ data:
             icon: mdi-bucket
             href: https://s3.arpa
             description: S3 object storage & Restic target
+        - Backrest:
+            icon: backrest.png
+            href: https://backrest.arpa
+            description: Restic backup browser & restore UI
+            siteMonitor: http://192.168.50.188:9898/readyz
 
     - Media & Streaming:
         - Immich:

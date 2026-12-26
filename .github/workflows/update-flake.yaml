@@ -1,4 +1,4 @@
-name: Update flake.lock
+name: Update tack pins
 
 on:
   workflow_dispatch:
@@ -28,12 +28,26 @@ jobs:
           mkdir -p ~/.config/nix
           echo "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}" >> ~/.config/nix/nix.conf
 
-      - name: Update flake.lock
+      - name: Update tack pins
+        env:
+          SERVER_URL: ${{ github.server_url }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TACK_NIX_CONF_TOKENS: "1"
         run: |
           git config user.name "GitHub Actions Bot"
           git config user.email "actions@github.local"
 
-          nix flake update
+          EXTRA_ARGS=()
+          if [[ "$SERVER_URL" == "https://github.com" ]]; then
+            # LAN-only Gitea repos aren't reachable from GitHub-hosted runners
+            EXTRA_ARGS+=(--exclude=ingestgo,fmm)
+          fi
+
+          if command -v tack >/dev/null 2>&1; then
+            tack update "${EXTRA_ARGS[@]}"
+          else
+            nix run github:NixOS/nixpkgs/nixos-unstable#tack -- update "${EXTRA_ARGS[@]}"
+          fi
 
       - name: Push changes and create Pull Request
         env:
@@ -41,15 +55,15 @@ jobs:
           REPO: ${{ github.repository }}
           API_URL: ${{ github.api_url }}
         run: |
-          if git diff --quiet flake.lock; then
-            echo "No updates available for flake.lock."
+          if git diff --quiet .tack/pins.lock.json; then
+            echo "No updates available for .tack/pins.lock.json."
           else
-            git checkout -B flake-update
-            git add flake.lock
-            git commit -m "flake.lock: automated daily update"
+            git checkout -B tack-update
+            git add .tack/pins.lock.json
+            git commit -m "tack: automated daily pin update"
 
-            git push origin flake-update --force
-            echo "Changes pushed to branch 'flake-update'."
+            git push origin tack-update --force
+            echo "Changes pushed to branch 'tack-update'."
 
             API_URL="${API_URL%/}"
 
@@ -60,9 +74,9 @@ jobs:
               -H "Content-Type: application/json" \
               -d '{
                 "base": "main",
-                "head": "flake-update",
-                "title": "flake.lock: automated daily update",
-                "body": "Automated daily update of flake.lock via Actions."
+                "head": "tack-update",
+                "title": "tack: automated daily pin update",
+                "body": "Automated daily update of `.tack/pins.lock.json` via Actions."
               }' \
               "$API_URL/repos/$REPO/pulls")
             echo "$PR_RESPONSE"

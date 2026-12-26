@@ -59,7 +59,8 @@
     jq # JSON processor
     killall
     libnotify
-    mimeo
+    # Upstream nixpkgs mimeo-2023 has METADATA version 2023.4.10.20.9.37, failing pythonMetadataCheckPhase.
+    (mimeo.overridePythonAttrs { dontCheckPythonMetadata = true; })
     openssl
     playerctl # controller for media players
     poweralertd

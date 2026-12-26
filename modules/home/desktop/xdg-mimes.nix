@@ -6,7 +6,7 @@ let
     image = [ "mpv-image.desktop" ];
     audio = [ "mpv.desktop" ];
     video = [ "mpv.desktop" ];
-    directory = [ "org.kde.dolphin.desktop" ];
+    directory = [ "dev.noctalia.luciole.desktop" ];
     office = [ "libreoffice-writer.desktop" ];
     pdf = [ "org.kde.okular.desktop" ];
     terminal = [ "kitty.desktop" ];

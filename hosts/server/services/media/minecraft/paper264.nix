@@ -5,13 +5,13 @@ let
   # LATEST_VERSION bumped from 26.4 -> 26.4.1 until CoreProtect CE 25.1 drops.
   coreprotect = (pkgs.maven.override { jdk_headless = pkgs.jdk25_headless; }).buildMavenPackage {
     pname = "coreprotect";
-    version = "25.0-unstable-2026-12-12";
+    version = "25.0-unstable-2026-12-22";
 
     src = pkgs.fetchFromGitHub {
       owner = "PlayPro";
       repo = "CoreProtect";
-      rev = "e633334b8022e68426ff61bab96ac8083d11676d";
-      hash = "sha256-pu9qj0bdeCHOph0XivDLMcLavzSjvZhsgZqyOuE8Ybw=";
+      rev = "7e62916795441b335ff6f6811cf7c358bb443e9a";
+      hash = "sha256-LW45oonUDkeU7kk9t/I4dTFjqm/U9lGoZiS4LHotpy0=";
     };
 
     mvnHash = "sha256-Q2rTJg1GXyvtNh/6YYvNE3zBEHtqyEI7BKn4XGB3gbY=";
@@ -29,18 +29,129 @@ let
       runHook postInstall
     '';
   };
+
+  # Repack EssentialsX so every command/alias is strictly e-prefixed (/efly, /etp, /ebal, ...).
+  # Leaving vanilla commands (/tp, /kill, /return, /clear, etc.) unclaimed prevents EssentialsX
+  # from hijacking datapack .mcfunction calls on Paper.
+  essentialsx = let
+    upstream = pkgs.fetchurl {
+      url = "https://cdn.modrinth.com/data/hXiIvTyT/versions/B0EYVC8h/EssentialsX-2.22.1.jar";
+      sha512 = "fcba6507224594fe50113675878ec0fcbf22eb9bc9d2aac4187fab29c87fae67774df34a6963152a83fc166e48927ea3fce117a7980992b355d31a0ef636d829";
+    };
+  in pkgs.runCommand "essentialsx-eprefix-2.22.1" {
+    nativeBuildInputs = [ pkgs.jdk25_headless pkgs.python3 ];
+  } ''
+    mkdir -p src/com/earth2me/essentials/commands classes res
+
+    python3 - ${upstream} <<'PY'
+    import os, re, sys, zipfile
+
+    orig_jar = sys.argv[1]
+    with zipfile.ZipFile(orig_jar) as z:
+        yml = z.read("plugin.yml").decode("utf-8")
+        msg_files = [n for n in z.namelist() if re.match(r"^messages.*\.properties$", n)]
+
+        out_lines = []
+        in_cmds = False
+        cur = None
+        cmds = []
+        seen_names = set()
+
+        for line in yml.splitlines(keepends=True):
+            if line.startswith("commands:"):
+                in_cmds = True
+                out_lines.append(line)
+                continue
+            if in_cmds and line.strip() and not line.startswith(" "):
+                in_cmds = False
+                cur = None
+                out_lines.append(line)
+                continue
+            if in_cmds:
+                m = re.match(r"^  ([a-zA-Z0-9_-]+):\s*$", line)
+                if m:
+                    cur = m.group(1)
+                    cmds.append(cur)
+                    new_primary = "e" + cur
+                    seen_names.add(new_primary)
+                    out_lines.append(f"  {new_primary}:\n")
+                    continue
+                m2 = re.match(r"^    aliases:\s*\[([^\]]*)\]\s*$", line)
+                if m2 and cur:
+                    als = [a.strip() for a in m2.group(1).split(",") if a.strip()]
+                    new_als = []
+                    for a in als:
+                        if not a.startswith("e"):
+                            continue
+                        if (a[1:] not in als) and (a != "e" + cur) and (("e" + a) in als):
+                            continue
+                        if a in seen_names:
+                            continue
+                        seen_names.add(a)
+                        new_als.append(a)
+                    if new_als:
+                        out_lines.append(f"    aliases: [{', '.join(new_als)}]\n")
+                    continue
+            out_lines.append(line)
+
+        with open("res/plugin.yml", "w", encoding="utf-8") as f:
+            f.writelines(out_lines)
+
+        cmd_set = set(cmds)
+        for mf in msg_files:
+            raw = z.read(mf).decode("utf-8")
+            existing = {
+                l.split("=", 1)[0]
+                for l in raw.splitlines()
+                if "=" in l and not l.lstrip().startswith("#")
+            }
+            extra = []
+            for l in raw.splitlines():
+                m = re.match(r"^([a-zA-Z0-9_-]+)(Command[A-Za-z0-9_]*)=(.*)$", l)
+                if m and m.group(1) in cmd_set:
+                    new_key = "e" + m.group(1) + m.group(2)
+                    if new_key not in existing:
+                        extra.append(f"{new_key}={m.group(3)}")
+                        existing.add(new_key)
+            if extra:
+                with open(os.path.join("res", mf), "w", encoding="utf-8") as f:
+                    f.write(raw)
+                    if not raw.endswith("\n"):
+                        f.write("\n")
+                    f.write("\n".join(extra) + "\n")
+
+    for c in cmds:
+        with open(f"src/com/earth2me/essentials/commands/Commande{c}.java", "w", encoding="utf-8") as f:
+            f.write(f"package com.earth2me.essentials.commands;\npublic class Commande{c} extends Command{c} {{}}\n")
+    PY
+
+    javac --release 21 -cp ${upstream} -d classes src/com/earth2me/essentials/commands/Commande*.java
+    install -Dm644 ${upstream} "$out/share/essentialsx.jar"
+    chmod u+w "$out/share/essentialsx.jar"
+    jar uf "$out/share/essentialsx.jar" -C res . -C classes com
+  '';
 in
 {
   services.minecraft-servers.servers.paper264 = {
     enable = true;
     package = pkgs.paperServers.paper-26_4.overrideAttrs {
-      version = "26.4.1-build.81";
+      version = "26.4.1-build.90";
       src = pkgs.fetchurl {
-        url = "https://fill-data.papermc.io/v1/objects/4fb4350f1b0f19aab3b0f0467b7f0c2607b2d14f4b2920b8605eef35b2c28e20/paper-26.4.1-81.jar";
-        sha256 = "4fb4350f1b0f19aab3b0f0467b7f0c2607b2d14f4b2920b8605eef35b2c28e20";
+        url = "https://fill-data.papermc.io/v1/objects/4fe63c65668d856c61fb827bdeaaad4388b3ef42a5ee7be0b49bf7aebe0dc52d/paper-26.4.1-90.jar";
+        sha256 = "4fe63c65668d856c61fb827bdeaaad4388b3ef42a5ee7be0b49bf7aebe0dc52d";
       };
     };
-    jvmOpts = "-Xms4G -Xmx8G";
+    # Generational ZGC + Compact Object Headers (JDK 25) for sub-ms GC pauses at render-distance 25.
+    jvmOpts = lib.concatStringsSep " " [
+      "-Xms8G"
+      "-Xmx8G"
+      "-XX:+UseZGC"
+      "-XX:+AlwaysPreTouch"
+      "-XX:+DisableExplicitGC"
+      "-XX:+PerfDisableSharedMem"
+      "-XX:+UseStringDeduplication"
+      "-XX:+UseCompactObjectHeaders"
+    ];
 
     serverProperties = {
       server-port = 25565;
@@ -68,12 +179,12 @@ in
         sha512 = "8a44793d508e3c5c4210a621357b5474babc47aa19dcb7872d5f41d4a8cc99f3d7a92613921851ea27c16541f1ca0c2bf3a87016701ad9705c43b164cfd3f19b";
       };
       "plugins/viaversion.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/aVsrHTI7/ViaVersion-5.13.3-SNAPSHOT.jar";
-        sha512 = "47195a777f1e7cd2bf54a1ca68a4b3b3176e01b67cf2f9be1b72d71a4917b495dbf31ce62a5c414e704481094a495d59af88099713abf7bb7b695341badc1043";
+        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/yap6CnHG/ViaVersion-5.13.3-SNAPSHOT.jar";
+        sha512 = "b7978af56628ff3e1be0841bcda170a5e66a584cf1921060cb877f6dbabd45b412272bc628ff32b82fae1485905f5e7cf624407ef48a18b64aad06718e24dc57";
       };
       "plugins/viabackwards.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/dEwi3U1a/ViaBackwards-5.13.2.jar";
-        sha512 = "6ac2e023ece0e9b2d4a5400fe2ca48a899a5049b5a446e2bdcc0b4e3b9d5f7167b47e546f5ca755e54dbb3ae1265ecf85f75350c5da915bd7ff38fde3749c33b";
+        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/O8EZdb5u/ViaBackwards-5.13.3-SNAPSHOT.jar";
+        sha512 = "ba1e29be33c361776ec6ff11d8086db1d796ae399b754bf093ec8db81844dfc7a7efffd200124d22bcfdcbe647b4a962473ed8b7dad70b2ed41753e7868a3c77";
       };
       "plugins/all-in-one-veinminer.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/nUay74Bn/versions/NbJBoTI7/all-in-one-veinminer-treefeller-1.1.8.1.jar";
@@ -151,6 +262,15 @@ in
         url = "https://cdn.modrinth.com/data/lKEzGugV/versions/pIvQcXW8/PlaceholderAPI-2.12.3.jar";
         sha512 = "f048d55b633fd816c08e2e4472bd54a75fc4d13534682e6e7745408253d2f393706efdc389d12ca2cf28d4dc035a9afdda3eed9ecde51c7e332831391d9b6479";
       };
+      "plugins/vaultunlocked.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/ayRaM8J7/versions/PekMzpZA/VaultUnlocked-2.21.1.jar";
+        sha512 = "0ae5ffb3dd6e5adfb0e98791d8c28a2e2e3f9a380ac775f0affa8aade681c08ec34be5f9a150ba43cea343b2d40faf9402830769b0b85817fdeda883bf76f62e";
+      };
+      "plugins/essentialsx.jar" = "${essentialsx}/share/essentialsx.jar";
+      "plugins/casinocore.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/CfHZm2as/versions/Aiby8Bol/CasinoCore-5.0.jar";
+        sha512 = "b0e1af429abdd9b5136865a17178faf53e505e67ccaefb1217d89b4f8f289224cbbca31db309ba9bc8cdde0c978c2fd380b37f61a3e46e128459c577a06d88c1";
+      };
       "plugins/coreprotect.jar" = "${coreprotect}/share/coreprotect.jar";
       "world/datapacks/blazeandcaves-advancements-pack.zip" = pkgs.fetchurl {
         name = "blazeandcaves-advancements-pack-1.22.zip";
@@ -165,6 +285,10 @@ in
       "world/datapacks/furnicraft.zip" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/7OgRKPcG/versions/PIEajLd4/furnicraft-v7.8.zip";
         sha512 = "1581b1be5dff88b57e901728a0ea327987f87ee37728508f9bce275500f8d78e38b6863a5e14705774027050a33f61211e071286ae73367d2cd1ff2d421eb484";
+      };
+      "world/datapacks/gardeners-dream.zip" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/cPfmk5E3/versions/8UZLtnlR/gardeners-dream-v2.6.1-26.3-26.4.zip";
+        sha512 = "ab41b35328c43cb5edf103ca6a955184f23432c16dc8e5af2cba1c396182f856b233115636c24e776c541e42c29e8d39d29cf8eeebca9d5e220980ff8262d3b2";
       };
       # "world/datapacks/guns-plus-plus.zip" = pkgs.fetchurl {
       #   url = "https://cdn.modrinth.com/data/kdch0Jxf/versions/I5EzZYoR/guns26-4v0-dp.zip";

@@ -133,9 +133,9 @@
         ];
         open_dir = [
           {
-            run = "dolphin %s";
+            run = "luciole %s";
             orphan = true;
-            desc = "Open in Dolphin";
+            desc = "Open in Luciole";
           }
         ];
         open = [
@@ -309,8 +309,8 @@
         }
         {
           on = "D";
-          run = ''shell "dolphin ." --orphan'';
-          desc = "Open current directory in Dolphin";
+          run = ''shell "luciole ." --orphan'';
+          desc = "Open current directory in Luciole";
         }
         {
           on = "E";

@@ -31,7 +31,16 @@ in
     ## Utility
     dconf-editor
     popsicle
-    mission-center # GUI resources monitor
+    # Cargo 1.100+ nests build-script OUT_DIR one level deeper (build/<crate>/<hash>/out),
+    # so magpie-platform-linux/build.rs resolves OUT_DIR/../../native inside build/magpie-platform-linux/.
+    (mission-center.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        if [ ! -e "$NIX_BUILD_TOP/source/build/subprojects/magpie/src/debug/build/magpie-platform-linux/native" ]; then
+          mkdir -p "$NIX_BUILD_TOP/source/build/subprojects/magpie/src/debug/build/magpie-platform-linux"
+          ln -s ../native "$NIX_BUILD_TOP/source/build/subprojects/magpie/src/debug/build/magpie-platform-linux/native"
+        fi
+      '';
+    })) # GUI resources monitor
     zenity
     zed-editor
     satty
