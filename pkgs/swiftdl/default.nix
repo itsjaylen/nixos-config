@@ -1,17 +1,16 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, rustPlatform
-, cargo-tauri
-, pkg-config
-, wrapGAppsHook4
-, glib-networking
-, openssl
-, webkitgtk_4_1
-, libayatana-appindicator
-, inputs
-, ffmpeg
-, makeWrapper
+{
+  lib,
+  fetchFromGitHub,
+  rustPlatform,
+  cargo-tauri,
+  pkg-config,
+  wrapGAppsHook4,
+  glib-networking,
+  openssl,
+  webkitgtk_4_1,
+  libayatana-appindicator,
+  ffmpeg,
+  makeWrapper,
 }:
 
 rustPlatform.buildRustPackage rec {

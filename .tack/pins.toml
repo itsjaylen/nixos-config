@@ -124,6 +124,9 @@ submodules = true
 [inputs.twitch-event-listener]
 url = "git+https://git.itsjaylen.com/itsjaylen/twitch-event-listener.git"
 
+[inputs.aglaea]
+url = "git+https://git.itsjaylen.com/itsjaylen/aglaea.git?ref=main"
+
 [inputs.aiometadata]
 url = "github:itsjaylen/aiometadata"
 

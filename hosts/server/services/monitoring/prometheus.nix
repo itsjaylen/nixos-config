@@ -57,6 +57,12 @@
           { targets = [ "127.0.0.1:9363" ]; }
         ];
       }
+      {
+        job_name = "aglaea";
+        static_configs = [
+          { targets = [ "127.0.0.1:5566" ]; }
+        ];
+      }
     ];
   };
 

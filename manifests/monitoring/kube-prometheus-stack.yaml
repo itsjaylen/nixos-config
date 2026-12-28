@@ -62,6 +62,12 @@ spec:
               - targets: ["192.168.50.188:9363"]
                 labels:
                   instance: server
+
+          - job_name: server-aglaea
+            static_configs:
+              - targets: ["192.168.50.188:5566"]
+                labels:
+                  instance: server
     nodeExporter:
       enabled: false
     grafana:

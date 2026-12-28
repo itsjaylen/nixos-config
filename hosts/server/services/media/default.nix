@@ -9,6 +9,7 @@
     ./qbittorrent.nix
     ./rustlog.nix
     ./twitch-event-listener.nix
+    ./aglaea.nix
     ./aiometadata.nix
     ./aiostreams.nix
   ];

@@ -23,22 +23,26 @@ in
     };
   };
 
-  sops.templates."ingestgo-config.toml".content = ''
-    [server]
-    port = ":7070"
+  sops.templates."ingestgo-config.toml" = {
+    owner = "root";
+    mode = "0400";
+    content = ''
+      [server]
+      port = ":7070"
 
-    [database]
-    path = "/var/lib/ingestgo/ingestgo.db"
+      [database]
+      path = "/var/lib/ingestgo/ingestgo.db"
 
-    [mediamtx]
-    api_url = "http://127.0.0.1:9997"
-    username = "admin"
-    password = "${config.sops.placeholder."ingestgo/mediamtx_password"}"
+      [mediamtx]
+      api_url = "http://127.0.0.1:9997"
+      username = "admin"
+      password = "${config.sops.placeholder."ingestgo/mediamtx_password"}"
 
-    [obs]
-    host = "127.0.0.1:4455"
-    password = "${config.sops.placeholder."ingestgo/obs_password"}"
-  '';
+      [obs]
+      host = "127.0.0.1:4455"
+      password = "${config.sops.placeholder."ingestgo/obs_password"}"
+    '';
+  };
 
   systemd.services.ingestgo = {
     description = "ingestgo API engine";
@@ -63,6 +67,15 @@ in
       RestartSec = "5";
       TimeoutStopSec = "20s";
       LoadCredential = "ingestgo-config.toml:${config.sops.templates."ingestgo-config.toml".path}";
+
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      PrivateDevices = true;
+      ProtectKernelTunables = true;
+      ProtectControlGroups = true;
+      RestrictSUIDSGID = true;
     };
   };
 

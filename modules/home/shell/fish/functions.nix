@@ -170,6 +170,326 @@ _:
       end
     '';
 
+    rfwd = {
+      description = "Easy port forwarding through Rex (local, reverse, fzf picker, list, stop)";
+      body = ''
+        argparse 'h/host=' 'r/reverse' 'b/bind=' 'o/open' 'f/foreground' 'l/list' 'c/close' 'x/all' 'help' -- $argv
+        or return 1
+
+        if set -q _flag_help
+            echo "Usage:"
+            echo "  rfwd [host] [port|local:remote]   Forward remote port -> localhost (default host: server)"
+            echo "  rfwd [host]                       Pick a listening port interactively with fzf"
+            echo "  rfwd -r [host] [port|rport:lport] Reverse-forward local port -> remote host"
+            echo "  rfwd ls [host]                    List active forwards on host"
+            echo "  rfwd stop [host] [id|all]         Close forward(s) (fzf picker if multiple)"
+            echo ""
+            echo "Flags:"
+            echo "  -h, --host HOST     Target host (server, compute, k3s-agent, desktop, laptop, or ssh://...)"
+            echo "  -r, --reverse       Reverse forward (remote listens -> local target)"
+            echo "  -b, --bind ADDR     Bind address (default: 127.0.0.1; use '*' for all interfaces)"
+            echo "  -o, --open          Open http://127.0.0.1:<port> in browser after starting"
+            echo "  -f, --foreground    Run in foreground until Ctrl+C"
+            echo "  -l, --list          List active forwards"
+            echo "  -c, --close         Close forward(s)"
+            echo "  -x, --all           Close all forwards on host"
+            return 0
+        end
+
+        set -l action "forward"
+        set -l args $argv
+
+        if set -q _flag_list
+            set action "list"
+        else if set -q _flag_close; or set -q _flag_all
+            set action "stop"
+        else if test (count $args) -ge 1
+            switch "$args[1]"
+                case ls list
+                    set action "list"
+                    set args $args[2..]
+                case stop close rm
+                    set action "stop"
+                    set args $args[2..]
+            end
+        end
+
+        set -l host "server"
+        set -l host_explicit 0
+        if set -q _flag_host
+            set host $_flag_host
+            set host_explicit 1
+        end
+
+        if test "$action" = "list"
+            if test $host_explicit -eq 0; and test (count $args) -ge 1
+                set host $args[1]
+                set args $args[2..]
+            end
+        else if test "$action" = "stop"
+            if test (count $args) -ge 1; and test "$args[1]" = "all"
+                set _flag_all 1
+                set args $args[2..]
+            end
+            if test $host_explicit -eq 0; and test (count $args) -ge 1
+                if contains -- "$args[1]" server compute k3s-agent desktop laptop minecraft
+                    set host $args[1]
+                    set host_explicit 1
+                    set args $args[2..]
+                end
+            end
+            if test (count $args) -ge 1; and test "$args[1]" = "all"
+                set _flag_all 1
+                set args $args[2..]
+            end
+        else
+            # In forward mode, accept optional host name before port spec (e.g. `rfwd compute 8080`)
+            if test $host_explicit -eq 0; and test (count $args) -ge 1
+                if not string match -qr '^[0-9]+(:[^:]+){0,3}$' -- "$args[1]"; and not string match -q '*/*' -- "$args[1]"
+                    set host $args[1]
+                    set host_explicit 1
+                    set args $args[2..]
+                end
+            end
+        end
+
+        set -l endpoint ""
+        set -l ssh_host ""
+        switch "$host"
+            case server
+                set endpoint "ssh://jaylen@server.netbird.selfhosted"
+                set ssh_host "server"
+            case compute
+                set endpoint "ssh://jaylen@compute.netbird.selfhosted"
+                set ssh_host "compute"
+            case k3s-agent
+                set endpoint "ssh://jaylen@k3s-agent.netbird.selfhosted"
+                set ssh_host "k3s-agent"
+            case desktop
+                set endpoint "ssh://jaylen@desktop.netbird.selfhosted"
+                set ssh_host "desktop"
+            case laptop
+                set endpoint "ssh://jaylen@laptop.netbird.selfhosted"
+                set ssh_host "laptop"
+            case minecraft
+                set endpoint "ssh://jaylen@server.netbird.selfhosted/run/minecraft/rex.sock"
+                set ssh_host "server"
+            case '*://*'
+                set endpoint "$host"
+                set ssh_host (string replace -r '^ssh://([^/]+).*$' '$1' -- "$host")
+            case '*@*'
+                set endpoint "ssh://$host"
+                set ssh_host "$host"
+            case '*'
+                set endpoint "$host"
+                set ssh_host "$host"
+        end
+
+        if test "$action" = "list"
+            command rex -S "$endpoint" --autostart=false forward ls -A
+            return $status
+        end
+
+        if test "$action" = "stop"
+            set -l fwds_json (command rex -S "$endpoint" --autostart=false forward ls -A --json 2>/dev/null)
+            if test $status -ne 0
+                echo "Could not reach Rex server on $host ($endpoint)" >&2
+                return 1
+            end
+
+            set -l fwd_count (printf '%s' "$fwds_json" | jq '.forwards | length')
+            if test "$fwd_count" -eq 0
+                echo "No active forwards on $host."
+                return 0
+            end
+
+            if set -q _flag_all
+                set -l sessions (printf '%s' "$fwds_json" | jq -r '[.forwards[].session_id] | unique | .[]')
+                for sid in $sessions
+                    command rex -S "$endpoint" --autostart=false forward close -s "$sid" --all
+                end
+                echo "Closed all forwards on $host."
+                return 0
+            end
+
+            if test (count $args) -ge 1
+                for id in $args
+                    set -l match (printf '%s' "$fwds_json" | jq -r --arg id "$id" '.forwards[] | select(.block_id == $id or (.block_id | endswith($id)) or (.listen | endswith(":" + $id))) | "\(.session_id)\t\(.block_id)\t\(.listen) -> \(.connect)"' | head -n 1)
+                    if test -n "$match"
+                        set -l parts (string split \t -- "$match")
+                        command rex -S "$endpoint" --autostart=false forward close -s "$parts[1]" "$parts[2]"
+                        and echo "Closed $parts[3] on $host"
+                    else
+                        command rex -S "$endpoint" --autostart=false forward close "$id"
+                    end
+                end
+                return 0
+            end
+
+            if test "$fwd_count" -eq 1
+                set -l row (printf '%s' "$fwds_json" | jq -r '.forwards[0] | "\(.session_id)\t\(.block_id)\t\(.listen) -> \(.connect)"')
+                set -l parts (string split \t -- "$row")
+                command rex -S "$endpoint" --autostart=false forward close -s "$parts[1]" "$parts[2]"
+                and echo "Closed $parts[3] on $host"
+                return $status
+            end
+
+            if type -q fzf
+                set -l rows (printf '%s' "$fwds_json" | jq -r '.forwards[] | "\(.session_id)\t\(.block_id)\t\(.state)\t\(.direction)\t\(.listen) -> \(.connect)"')
+                set -l picks (printf '%s\n' $rows | fzf --multi --with-nth=3,4,5 --delimiter='\t' --prompt="stop forward ($host)> " --height=40% --reverse)
+                if test (count $picks) -eq 0
+                    return 0
+                end
+                for pick in $picks
+                    set -l parts (string split \t -- "$pick")
+                    command rex -S "$endpoint" --autostart=false forward close -s "$parts[1]" "$parts[2]"
+                    and echo "Closed $parts[5] on $host"
+                end
+                return 0
+            end
+
+            command rex -S "$endpoint" --autostart=false forward ls -A
+            echo "Pass a forward ID/port or 'all' to close."
+            return 1
+        end
+
+        # Forward mode
+        set -l spec ""
+        if test (count $args) -ge 1
+            set spec $args[1]
+        end
+
+        if test -z "$spec"
+            if not type -q fzf
+                echo "Usage: rfwd [host] <port|local:remote>" >&2
+                return 1
+            end
+
+            set -l lines
+            set -l prompt_label
+            if set -q _flag_reverse
+                set lines (ss -tlnpH 2>/dev/null | awk '{ addr=$4; n=split(addr, a, ":"); port=a[n]; proc=""; if (match($6, /"[^"]+"/)) proc=substr($6, RSTART+1, RLENGTH-2); if (port ~ /^[0-9]+$/ && !seen[port]++) printf "%-6s %-24s %s\n", port, addr, proc }' | sort -n)
+                set prompt_label "rex share (-> $host)> "
+            else
+                set lines (command ssh "$ssh_host" ss -tlnpH 2>/dev/null | awk '{ addr=$4; n=split(addr, a, ":"); port=a[n]; proc=""; if (match($6, /"[^"]+"/)) proc=substr($6, RSTART+1, RLENGTH-2); if (port ~ /^[0-9]+$/ && !seen[port]++) printf "%-6s %-24s %s\n", port, addr, proc }' | sort -n)
+                set prompt_label "rex fwd ($host)> "
+            end
+
+            if test (count $lines) -eq 0
+                echo "No listening TCP ports found." >&2
+                return 1
+            end
+
+            set -l pick (printf "%s\n" $lines | fzf --prompt="$prompt_label" --height=45% --reverse --header="PORT   ADDRESS                  PROCESS")
+            if test -z "$pick"
+                return 0
+            end
+            set spec (string split -n ' ' -- $pick)[1]
+        end
+
+        set -l bind "127.0.0.1"
+        if set -q _flag_bind
+            set bind $_flag_bind
+        end
+
+        set -l dir_flag "-L"
+        if set -q _flag_reverse
+            set dir_flag "-R"
+        end
+
+        set -l rex_spec ""
+        set -l listen_port ""
+        set -l target_desc ""
+
+        if string match -q '*/*' -- "$spec"
+            set rex_spec "$spec"
+            set target_desc "$spec"
+        else
+            set -l parts (string split ':' -- "$spec")
+            switch (count $parts)
+                case 1
+                    set listen_port $parts[1]
+                    set rex_spec "$bind:$parts[1]:127.0.0.1:$parts[1]"
+                    set target_desc "127.0.0.1:$parts[1]"
+                case 2
+                    set listen_port $parts[1]
+                    set rex_spec "$bind:$parts[1]:127.0.0.1:$parts[2]"
+                    set target_desc "127.0.0.1:$parts[2]"
+                case 3
+                    set listen_port $parts[1]
+                    set rex_spec "$bind:$parts[1]:$parts[2]:$parts[3]"
+                    set target_desc "$parts[2]:$parts[3]"
+                case 4
+                    set bind $parts[1]
+                    set listen_port $parts[2]
+                    set rex_spec "$spec"
+                    set target_desc "$parts[3]:$parts[4]"
+                case '*'
+                    echo "Invalid port spec: $spec" >&2
+                    return 1
+            end
+        end
+
+        if set -q _flag_foreground
+            if set -q _flag_reverse
+                echo "Sharing $host:$bind:$listen_port -> local:$target_desc (Ctrl+C to stop)"
+            else
+                echo "Forwarding http://$bind:$listen_port -> $host:$target_desc (Ctrl+C to stop)"
+            end
+            command rex -S "$endpoint" --autostart=false forward new $dir_flag "$rex_spec"
+            return $status
+        end
+
+        set -l log_file (mktemp /tmp/rfwd.XXXXXX.log)
+        command rex -S "$endpoint" --autostart=false forward new $dir_flag "$rex_spec" </dev/null >"$log_file" 2>&1 &
+        set -l bg_pid $last_pid
+        disown $bg_pid
+
+        # Wait briefly so immediate failures (e.g. port in use, unreachable host) surface cleanly
+        for _i in (seq 1 25)
+            if not kill -0 $bg_pid 2>/dev/null
+                echo "Rex forward failed:" >&2
+                cat "$log_file" >&2
+                rm -f "$log_file"
+                return 1
+            end
+            if not set -q _flag_reverse; and test -n "$listen_port"; and test "$listen_port" != "0"
+                if ss -tlnH "sport = :$listen_port" 2>/dev/null | grep -q .
+                    break
+                end
+            end
+            sleep 0.1
+        end
+
+        if not kill -0 $bg_pid 2>/dev/null
+            echo "Rex forward failed:" >&2
+            cat "$log_file" >&2
+            rm -f "$log_file"
+            return 1
+        end
+
+        rm -f "$log_file"
+
+        if set -q _flag_reverse
+            echo "Sharing $host:$bind:$listen_port -> local:$target_desc (via rex)"
+            echo "Stop with: rfwd stop $host $listen_port  (or rfwd stop $host all)"
+        else
+            if test -n "$listen_port"
+                echo "Forwarding http://$bind:$listen_port -> $host:$target_desc (via rex)"
+                echo "Stop with: rfwd stop $host $listen_port  (or rfwd stop $host all)"
+            else
+                echo "Forwarding $rex_spec on $host (via rex)"
+                echo "Stop with: rfwd stop $host"
+            end
+
+            if set -q _flag_open; and test -n "$listen_port"; and type -q xdg-open
+                xdg-open "http://127.0.0.1:$listen_port" >/dev/null 2>&1 &
+                disown
+            end
+        end
+      '';
+    };
+
     dep = {
       description = "Deploy NixOS server(s) with deploy-rs piped through nom";
       body = ''

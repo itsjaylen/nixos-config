@@ -32,6 +32,11 @@
       ProtectSystem = "strict";
       ProtectHome = true;
       NoNewPrivileges = true;
+      PrivateTmp = true;
+      PrivateDevices = true;
+      ProtectKernelTunables = true;
+      ProtectControlGroups = true;
+      RestrictSUIDSGID = true;
     };
   };
 

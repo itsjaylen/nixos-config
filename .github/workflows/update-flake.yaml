@@ -39,8 +39,8 @@ jobs:
 
           EXTRA_ARGS=()
           if [[ "$SERVER_URL" == "https://github.com" ]]; then
-            # LAN-only Gitea repos aren't reachable from GitHub-hosted runners
-            EXTRA_ARGS+=(--exclude=ingestgo,fmm)
+            # LAN-only / private Gitea repos aren't reachable from GitHub-hosted runners
+            EXTRA_ARGS+=(--exclude=ingestgo,fmm,aglaea)
           fi
 
           if command -v tack >/dev/null 2>&1; then

@@ -12,6 +12,7 @@
       "kaneo"
       "aiometadata"
       "aiostreams"
+      "aglaea"
     ];
     ensureUsers = [
       {
@@ -36,6 +37,10 @@
       }
       {
         name = "aiostreams";
+        ensureDBOwnership = true;
+      }
+      {
+        name = "aglaea";
         ensureDBOwnership = true;
       }
     ];

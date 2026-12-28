@@ -454,6 +454,11 @@ data:
             href: https://twitch.arpa
             description: Twitch chat gift & event analytics
             siteMonitor: http://192.168.50.188:8026/healthz
+        - Koray (Aglaea):
+            icon: twitch.png
+            href: https://bot.itsjaylen.com
+            description: "Modular Twitch bot & dashboard (LAN: https://aglaea.arpa)"
+            siteMonitor: http://192.168.50.188:5566/api/health
         - qBittorrent:
             icon: qbittorrent.png
             href: https://qbit.arpa
@@ -560,7 +565,7 @@ spec:
                 - ALL
           env:
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "*"
+              value: "home.arpa,192.168.50.188:30089,192.168.50.239:30089,192.168.50.232:30089"
           ports:
             - name: http
               containerPort: 3000

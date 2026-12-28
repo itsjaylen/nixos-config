@@ -435,3 +435,32 @@ spec:
         - name: backrest-external
           port: 9898
   tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aglaea-external
+  namespace: default
+spec:
+  type: ExternalName
+  externalName: 192.168.50.188
+  ports:
+    - port: 5566
+      targetPort: 5566
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: aglaea
+  namespace: default
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`aglaea.arpa`)
+      kind: Rule
+      services:
+        - name: aglaea-external
+          port: 5566
+  tls: {}

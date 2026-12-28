@@ -103,6 +103,7 @@ _: {
         "||ingest.arpa^$dnsrewrite=192.168.50.188"
         "||rustlog.arpa^$dnsrewrite=192.168.50.188"
         "||twitch.arpa^$dnsrewrite=192.168.50.188"
+        "||aglaea.arpa^$dnsrewrite=192.168.50.188"
         "||s3.arpa^$dnsrewrite=192.168.50.188"
         "||backrest.arpa^$dnsrewrite=192.168.50.188"
         "||mc.arpa^$dnsrewrite=192.168.50.188"

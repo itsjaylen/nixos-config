@@ -199,8 +199,14 @@ in
             serviceConfig = {
               ExecStart = "${proxiesScript}/bin/airvpn-proxies";
               KillMode = "control-group";
+              ProtectSystem = "strict";
+              ProtectHome = true;
+              NoNewPrivileges = true;
               PrivateTmp = true;
               PrivateDevices = true;
+              ProtectKernelTunables = true;
+              ProtectControlGroups = true;
+              RestrictSUIDSGID = true;
               Restart = "on-failure";
               RestartSec = 2;
             };

@@ -8,6 +8,7 @@ _:
       gst = "git status";
       gco = "git checkout";
       nr = "nh os switch";
+      pf = "rfwd";
     };
 
     # Standard command aliases

@@ -1,0 +1,35 @@
+{
+  "slopos-session-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bash ./hooks/session-start.sh",
+        "timeout": 5
+      }
+    ]
+  },
+  "slopos-safety-guards": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./hooks/pre-command-guard.sh",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./hooks/pre-edit-guard.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

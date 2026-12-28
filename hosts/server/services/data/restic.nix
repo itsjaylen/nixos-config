@@ -63,6 +63,7 @@ in
         "/srv/minecraft"
         "/home/jaylen/nixos-config"
         "/var/lib/private/ingestgo"
+        "/var/lib/aglaea"
       ];
 
       exclude = [
