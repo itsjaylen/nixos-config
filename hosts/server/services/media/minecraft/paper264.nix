@@ -10,8 +10,8 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "PlayPro";
       repo = "CoreProtect";
-      rev = "7e62916795441b335ff6f6811cf7c358bb443e9a";
-      hash = "sha256-LW45oonUDkeU7kk9t/I4dTFjqm/U9lGoZiS4LHotpy0=";
+      rev = "060d4dae98577a03ca1fbe612376902d6dee4938";
+      hash = "sha256-pdbiqvmyw5taKDdXdoGnXUwPz+3W2n8OSf/5xTD1Wo4=";
     };
 
     mvnHash = "sha256-Q2rTJg1GXyvtNh/6YYvNE3zBEHtqyEI7BKn4XGB3gbY=";
@@ -135,10 +135,10 @@ in
   services.minecraft-servers.servers.paper264 = {
     enable = true;
     package = pkgs.paperServers.paper-26_4.overrideAttrs {
-      version = "26.4.1-build.90";
+      version = "26.4.1-build.93";
       src = pkgs.fetchurl {
-        url = "https://fill-data.papermc.io/v1/objects/4fe63c65668d856c61fb827bdeaaad4388b3ef42a5ee7be0b49bf7aebe0dc52d/paper-26.4.1-90.jar";
-        sha256 = "4fe63c65668d856c61fb827bdeaaad4388b3ef42a5ee7be0b49bf7aebe0dc52d";
+        url = "https://fill-data.papermc.io/v1/objects/ba670a4a7c901911a4c54a5ac234c20428db3ea5c50bacb11ca2c5d614f12d5f/paper-26.4.1-93.jar";
+        sha256 = "ba670a4a7c901911a4c54a5ac234c20428db3ea5c50bacb11ca2c5d614f12d5f";
       };
     };
     # Generational ZGC + Compact Object Headers (JDK 25) for sub-ms GC pauses at render-distance 25.
@@ -179,12 +179,12 @@ in
         sha512 = "8a44793d508e3c5c4210a621357b5474babc47aa19dcb7872d5f41d4a8cc99f3d7a92613921851ea27c16541f1ca0c2bf3a87016701ad9705c43b164cfd3f19b";
       };
       "plugins/viaversion.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/yap6CnHG/ViaVersion-5.13.3-SNAPSHOT.jar";
-        sha512 = "b7978af56628ff3e1be0841bcda170a5e66a584cf1921060cb877f6dbabd45b412272bc628ff32b82fae1485905f5e7cf624407ef48a18b64aad06718e24dc57";
+        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/1pHnnvih/ViaVersion-5.13.3-SNAPSHOT.jar";
+        sha512 = "a1f8adf96c9a162c86cd3af9ddf116e176500f824bfa6985fe3b9114f2eff8749666c42df925d6d5865000a6e4007ea8cfcb65972988d3da279925edb163e042";
       };
       "plugins/viabackwards.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/O8EZdb5u/ViaBackwards-5.13.3-SNAPSHOT.jar";
-        sha512 = "ba1e29be33c361776ec6ff11d8086db1d796ae399b754bf093ec8db81844dfc7a7efffd200124d22bcfdcbe647b4a962473ed8b7dad70b2ed41753e7868a3c77";
+        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/NKCcX2ah/ViaBackwards-5.13.3-SNAPSHOT.jar";
+        sha512 = "82409f4559d1288d0a2d8230c059404da3ce885e231fdad72df96e249844ae4a4f6e24d9c5bac24cd7b9ca5fb9e81d53f3e8afb446f6b7de803c31668da5e377";
       };
       "plugins/all-in-one-veinminer.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/nUay74Bn/versions/NbJBoTI7/all-in-one-veinminer-treefeller-1.1.8.1.jar";
@@ -243,20 +243,22 @@ in
         sha512 = "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1";
       };
       "plugins/fancynpcs.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/EeyAn23L/versions/dUW8LoKR/FancyNpcs-2.13.0.jar";
-        sha512 = "6d020627056fd77efffa98e14d8022364708e56f20cb41c44fb1d54d9fb5cca092c0cb92b04125b419f507b1d3710d963c7dc46a76c472eda88c53515518538f";
+        name = "FancyNpcs-2.13.0+393.jar";
+        url = "https://cdn.modrinth.com/data/EeyAn23L/versions/pcOQFoQo/FancyNpcs-2.13.0%2B393.jar";
+        sha512 = "479f6458edc5b5ebc55c663ed918987e1bc8896b840cd6b01788d816dad399bf00805eae9c8d833be15e719922d0d209e1626b570bc30832bd5090cea6724baf";
       };
       "plugins/fancyholograms.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/5QNgOj66/versions/ieoBW9v7/FancyHolograms-2.13.0.jar";
-        sha512 = "66c61526bb005760dded9fd7d9881a7cc3be454457c8c1c94d0e60977a701c2118d26da4975a75d46ca2f8baa79c13f8cc65230366011b0c4cf77eaefa571c65";
+        name = "FancyHolograms-2.13.0+203.jar";
+        url = "https://cdn.modrinth.com/data/5QNgOj66/versions/LEOPP23A/FancyHolograms-2.13.0%2B203.jar";
+        sha512 = "a6864a56c3147766c301ddf0a97bbaeb1251ef27c50feaf16aded8b90e99bb7fa9e36f69599d67035d2e863aedc91d131d226b0f36c6cad2dbfa63f8c16bc61a";
       };
       "plugins/gsit.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/GOHbQGyX/versions/qANr4L2u/GSit-3.9.0.jar";
         sha512 = "482d2efdd861cb61e3917c5a0a7c8d05b710177c2d3a95003f4ecdd625db44e08437cf6b92e008457ad6f1e4cefe21565cdf251a82152db89973ad58198f4ee7";
       };
       "plugins/thebrewingproject.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/4zxCmDBL/versions/H7TPkFrT/TheBrewingProject-3.5.3.jar";
-        sha512 = "a0ffab583054a260b2b7f47750c34c24621cedaf9aa8e6dd453f1f5cc24ee8ae26ab5ea19f5053496873cc293592c0d1c6894af2a73b2ab3a9a118145365404f";
+        url = "https://cdn.modrinth.com/data/4zxCmDBL/versions/IGaCSyVF/TheBrewingProject-3.6.1-beta.jar";
+        sha512 = "7232ce6c0fcccd44000cbc73afe2892dd5bc13550672fc8756f114289cc5e240c18d2c8748b12517ba0b4a463c53416dda9cfe1c2038a071edcda2cf14652c9b";
       };
       "plugins/placeholderapi.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/lKEzGugV/versions/pIvQcXW8/PlaceholderAPI-2.12.3.jar";
