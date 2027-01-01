@@ -12,6 +12,7 @@ in
 {
   imports = [
     inputs.chaotic.nixosModules.default
+    inputs.nixium.nixosModules.default
     ../desktop
   ];
 

@@ -130,15 +130,69 @@ let
     chmod u+w "$out/share/essentialsx.jar"
     jar uf "$out/share/essentialsx.jar" -C res . -C classes com
   '';
+
+  # SuperEnchants capacity caps (raised to 100 across the board).
+  superenchantsCapacitySed = pkgs.writeText "superenchants-capacity.sed" ''
+    s/^  default-cap: .*/  default-cap: 100/
+    s/^    wooden: .*/    wooden: 100/
+    s/^    leather: .*/    leather: 100/
+    s/^    stone: .*/    stone: 100/
+    s/^    chainmail: .*/    chainmail: 100/
+    s/^    copper: .*/    copper: 100/
+    s/^    iron: .*/    iron: 100/
+    s/^    diamond: .*/    diamond: 100/
+    s/^    netherite: .*/    netherite: 100/
+    s/^    golden: .*/    golden: 100/
+    s/^    turtle_helmet: .*/    turtle_helmet: 100/
+    s/^    mace: .*/    mace: 100/
+    s/^    trident: .*/    trident: 100/
+    s/^    bow: .*/    bow: 100/
+    s/^    crossbow: .*/    crossbow: 100/
+    s/^    elytra: .*/    elytra: 100/
+    s/^    shield: .*/    shield: 100/
+    s/^    fishing_rod: .*/    fishing_rod: 100/
+    s/^  max-overflow: .*/  max-overflow: 10/
+    s/^    bonus: .*/    bonus: 5/
+  '';
+
+  # Repack SuperEnchants with veinminer and timber disabled by default and
+  # higher enchant capacity caps so they apply on first boot too.
+  superenchants =
+    let
+      upstream = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/npfwqUFV/versions/RWFqb1cJ/SuperEnchants-5.1.0.jar";
+        sha512 = "40a4180bb11cec9293be142e6d48cc02c0e57d775e9e66587ea110e6cc1310f4c3c6d2d895a4c3d9b2a06ee1b8078919f7d491367e18d15aa5ff740ce7752c9d";
+      };
+    in
+    pkgs.runCommand "superenchants-5.1.0-patched"
+      {
+        nativeBuildInputs = [
+          pkgs.jdk25_headless
+          pkgs.unzip
+        ];
+      }
+      ''
+        mkdir -p patch
+        unzip -q ${upstream} config.yml enchants/veinminer.yml enchants/timber.yml -d patch
+        sed -i 's/^enabled: true$/enabled: false/' patch/enchants/veinminer.yml patch/enchants/timber.yml
+        sed -i -f ${superenchantsCapacitySed} patch/config.yml
+        grep -q '^enabled: false$' patch/enchants/veinminer.yml
+        grep -q '^enabled: false$' patch/enchants/timber.yml
+        grep -q '^    diamond: 100$' patch/config.yml
+        grep -q '^    netherite: 100$' patch/config.yml
+        install -Dm644 ${upstream} "$out/share/superenchants.jar"
+        chmod u+w "$out/share/superenchants.jar"
+        jar uf "$out/share/superenchants.jar" -C patch .
+      '';
 in
 {
   services.minecraft-servers.servers.paper264 = {
     enable = true;
     package = pkgs.paperServers.paper-26_4.overrideAttrs {
-      version = "26.4.1-build.93";
+      version = "26.4.1-build.94";
       src = pkgs.fetchurl {
-        url = "https://fill-data.papermc.io/v1/objects/ba670a4a7c901911a4c54a5ac234c20428db3ea5c50bacb11ca2c5d614f12d5f/paper-26.4.1-93.jar";
-        sha256 = "ba670a4a7c901911a4c54a5ac234c20428db3ea5c50bacb11ca2c5d614f12d5f";
+        url = "https://fill-data.papermc.io/v1/objects/63ed116cc87ad2741044ee235b12f1bbcceddbf5699dfbfda6b528e2acf64010/paper-26.4.1-94.jar";
+        sha256 = "63ed116cc87ad2741044ee235b12f1bbcceddbf5699dfbfda6b528e2acf64010";
       };
     };
     # Generational ZGC + Compact Object Headers (JDK 25) for sub-ms GC pauses at render-distance 25.
@@ -179,12 +233,12 @@ in
         sha512 = "8a44793d508e3c5c4210a621357b5474babc47aa19dcb7872d5f41d4a8cc99f3d7a92613921851ea27c16541f1ca0c2bf3a87016701ad9705c43b164cfd3f19b";
       };
       "plugins/viaversion.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/1pHnnvih/ViaVersion-5.13.3-SNAPSHOT.jar";
-        sha512 = "a1f8adf96c9a162c86cd3af9ddf116e176500f824bfa6985fe3b9114f2eff8749666c42df925d6d5865000a6e4007ea8cfcb65972988d3da279925edb163e042";
+        url = "https://cdn.modrinth.com/data/P1OZGk5p/versions/TfM1sYji/ViaVersion-5.13.3-SNAPSHOT.jar";
+        sha512 = "94d2f78bb2036eb4a751ee2db24e49538b394549ab0680e6e0f58d82c74dd018e4416310ac13f22fed11588da8df4b9d3ac0fbef6c3f65e2cf5af508a63784b4";
       };
       "plugins/viabackwards.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/NKCcX2ah/ViaBackwards-5.13.3-SNAPSHOT.jar";
-        sha512 = "82409f4559d1288d0a2d8230c059404da3ce885e231fdad72df96e249844ae4a4f6e24d9c5bac24cd7b9ca5fb9e81d53f3e8afb446f6b7de803c31668da5e377";
+        url = "https://cdn.modrinth.com/data/NpvuJQoq/versions/CXaSpNeU/ViaBackwards-5.13.3-SNAPSHOT.jar";
+        sha512 = "5fd94629d9698bba659793276f0b004ad080316404a3ca8fb0e7405b88d2b00132dc62d7d07ebfe60d48b7106ce4b2df746e6c86c057444a0728bf9805f0d9f3";
       };
       "plugins/all-in-one-veinminer.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/nUay74Bn/versions/NbJBoTI7/all-in-one-veinminer-treefeller-1.1.8.1.jar";
@@ -211,8 +265,8 @@ in
         sha512 = "bda63475d160b985beff48593efe4cb24d156109785a58abd91983e850f237e0283ffb9c122be73cef770787ee50065b06442b15381c3d83c9d2e1a2aa6d86e4";
       };
       "plugins/cdisc.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/uQjcky5I/versions/3bD0fSLE/cdisc-2.2.7-upd1.jar";
-        sha512 = "2bc31197b1b2a71aa075509536870537240ff4e493e2e66ef81a2dcbf3e079c4ec370a80c77d91406bd6c760f19a504cc8a3697331b19c0bb8ab21e47cb93d73";
+        url = "https://cdn.modrinth.com/data/uQjcky5I/versions/shPvtYvI/cdisc-2.2.9.jar";
+        sha512 = "7b1a53721cd128639d7eb4e53fbb1f12667b9063a9aa9fc8730f3b334d397dd460309f5025497dfb6609c7bec8d9450408ee93203f7eb3094389b57b20cb12b7";
       };
       "plugins/silktouchspawnerz.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/sIH0YA3R/versions/308Z9BrF/SilkTouchSpawnerZ-1.2.jar";
@@ -243,22 +297,20 @@ in
         sha512 = "396ec07991e948eac2f49408640a7bc58a77e54ba2edd5321995623398b155f7ff7db8f012a576e720a3de384d2f97f7d83a940f4d40ae7251012735de6647e1";
       };
       "plugins/fancynpcs.jar" = pkgs.fetchurl {
-        name = "FancyNpcs-2.13.0+393.jar";
-        url = "https://cdn.modrinth.com/data/EeyAn23L/versions/pcOQFoQo/FancyNpcs-2.13.0%2B393.jar";
-        sha512 = "479f6458edc5b5ebc55c663ed918987e1bc8896b840cd6b01788d816dad399bf00805eae9c8d833be15e719922d0d209e1626b570bc30832bd5090cea6724baf";
+        url = "https://cdn.modrinth.com/data/EeyAn23L/versions/CS2OAZwQ/FancyNpcs-2.13.1.jar";
+        sha512 = "fc2d995a6f493e88d8826af97ecc9e2cef0f712171c1151c7dd5d5009f4cc5722f6a153edc4dbf6b7f71762d3ea20f330a82cf3bbe1fe42f5ceda4b8d8fab17c";
       };
       "plugins/fancyholograms.jar" = pkgs.fetchurl {
-        name = "FancyHolograms-2.13.0+203.jar";
-        url = "https://cdn.modrinth.com/data/5QNgOj66/versions/LEOPP23A/FancyHolograms-2.13.0%2B203.jar";
-        sha512 = "a6864a56c3147766c301ddf0a97bbaeb1251ef27c50feaf16aded8b90e99bb7fa9e36f69599d67035d2e863aedc91d131d226b0f36c6cad2dbfa63f8c16bc61a";
+        url = "https://cdn.modrinth.com/data/5QNgOj66/versions/hWR1UfrQ/FancyHolograms-2.13.1.jar";
+        sha512 = "acfc36debdba04bbaa5f205208e6e98d0077d9f63a9bd3357d731b4a4b8e12120b15425ce232e0adca11e7bc590b30716d5e7dc5ebe3e84eccfb427434c71631";
       };
       "plugins/gsit.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/GOHbQGyX/versions/qANr4L2u/GSit-3.9.0.jar";
         sha512 = "482d2efdd861cb61e3917c5a0a7c8d05b710177c2d3a95003f4ecdd625db44e08437cf6b92e008457ad6f1e4cefe21565cdf251a82152db89973ad58198f4ee7";
       };
       "plugins/thebrewingproject.jar" = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/4zxCmDBL/versions/IGaCSyVF/TheBrewingProject-3.6.1-beta.jar";
-        sha512 = "7232ce6c0fcccd44000cbc73afe2892dd5bc13550672fc8756f114289cc5e240c18d2c8748b12517ba0b4a463c53416dda9cfe1c2038a071edcda2cf14652c9b";
+        url = "https://cdn.modrinth.com/data/4zxCmDBL/versions/Ga6tWiYE/TheBrewingProject-3.6.2-beta.jar";
+        sha512 = "e5f6fa594513e84ccdcf1cca061af1153e1cc8792e05d35ef972ec7c2882bb3901059e03890f55a4d7dfdc86b0f963c081f4e3abf3e05bb4736e2de5b2144ac0";
       };
       "plugins/placeholderapi.jar" = pkgs.fetchurl {
         url = "https://cdn.modrinth.com/data/lKEzGugV/versions/pIvQcXW8/PlaceholderAPI-2.12.3.jar";
@@ -274,6 +326,11 @@ in
         sha512 = "b0e1af429abdd9b5136865a17178faf53e505e67ccaefb1217d89b4f8f289224cbbca31db309ba9bc8cdde0c978c2fd380b37f61a3e46e128459c577a06d88c1";
       };
       "plugins/coreprotect.jar" = "${coreprotect}/share/coreprotect.jar";
+      "plugins/superenchants.jar" = "${superenchants}/share/superenchants.jar";
+      "plugins/too-expensive-removed.jar" = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/LrtCyjyV/versions/3kz4VXg8/too-expensive-removed-v2.0.2-paper.jar";
+        sha512 = "6bda2fa93bc1ea3a5e72de9434b17678dd7d55598be2526a8884d0665561d6e4ff86f63de603b772135e8f14c4d42ca13d401808f020b65726b81b3086b23eef";
+      };
       "world/datapacks/blazeandcaves-advancements-pack.zip" = pkgs.fetchurl {
         name = "blazeandcaves-advancements-pack-1.22.zip";
         url = "https://cdn.modrinth.com/data/VoVJ47kN/versions/99e3p9b2/BlazeandCave%27s%20Advancements%20Pack%201.22.zip";
@@ -337,6 +394,25 @@ in
       auramobs_cfg="plugins/AuraMobs/config.yml"
       if [ -f "$auramobs_cfg" ]; then
         sed -i '/^custom_name:/,/^[^ ]/ s/^  enabled: true$/  enabled: false/' "$auramobs_cfg"
+      fi
+
+      # Keep SuperEnchants' veinminer & timber disabled (handled by all-in-one-veinminer)
+      for f in \
+        plugins/SuperEnchants/enchants/veinminer.yml \
+        plugins/SuperEnchants/enchants/default/veinminer.yml \
+        plugins/SuperEnchants/enchants/disabled/veinminer.yml \
+        plugins/SuperEnchants/enchants/timber.yml \
+        plugins/SuperEnchants/enchants/default/timber.yml \
+        plugins/SuperEnchants/enchants/disabled/timber.yml; do
+        if [ -f "$f" ]; then
+          sed -i 's/^enabled: true$/enabled: false/' "$f"
+        fi
+      done
+
+      # Apply raised SuperEnchants capacity caps to existing server config
+      se_cfg="plugins/SuperEnchants/config.yml"
+      if [ -f "$se_cfg" ]; then
+        sed -i -f ${superenchantsCapacitySed} "$se_cfg"
       fi
     '';
   };

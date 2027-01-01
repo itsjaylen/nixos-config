@@ -43,10 +43,4 @@ in
     "vm.watermark_boost_factor" = 15000;
     "vm.min_free_kbytes" = 262144;
   };
-
-  # Leave ~1.5-2 GiB VRAM headroom on the 8 GiB RTX 3070 Ti for Niri + 3 displays' scanout buffers.
-  # Honored by both DXVK (D3D9-11) and vkd3d-proton (D3D12).
-  environment.sessionVariables = {
-    DXVK_CONFIG = "dxgi.maxDeviceMemory = 6144";
-  };
 }
